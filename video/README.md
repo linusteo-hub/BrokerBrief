@@ -17,7 +17,7 @@ npm install
 |---|---|
 | `npm run studio` | Opens Remotion Studio in your browser: scrub the timeline, see edits live. |
 | `npm run preview` | Half-resolution draft render, fast (`out/preview.mp4`). |
-| `npm run render` | Full render, then converts to standard-range H.264 + AAC audio normalised to -16 LUFS, with fast-start: **`out/brokerbrief-explainer-linkedin.mp4` is the file to upload.** |
+| `npm run render` | Full render, then converts to standard-range H.264 + AAC audio (peak-limited, not loudness-normalised, so `src/sound.ts` volumes are the real levels), with fast-start: **`out/brokerbrief-explainer-linkedin.mp4` is the file to upload.** |
 | `npm run sfx` | Re-generates the three sound files in `public/sfx/` from `scripts/make-sfx.mjs`. |
 | `npm run cover` | Thumbnail still (`out/cover.png`). |
 | `npm run frames` | One still per scene beat into `out/frames/` for checking. |
@@ -56,7 +56,7 @@ LinkedIn autoplays muted, so sound is a bonus for viewers who unmute; nothing on
 
 - **Sounds:** `scripts/make-sfx.mjs` builds them from maths: `whoosh.wav` (noise swept upward through a band-pass filter), `ding.wav` (small bell: a G6 tone plus inharmonic partials), `buzzer.wav` (low, slightly detuned buzz, softened). Change the numbers in that script and run `npm run sfx` to retune.
 - **Volumes and on/off:** `src/sound.ts`. `SOUND_ON = false` renders a silent video.
-- **When they play:** swooshes at every scene change (`src/Explainer.tsx`, follows `timing` automatically); a ding for each notification landing (`src/scenes/Hook.tsx`, from each notification's `at`), getting louder as they pile up, plus quieter dings in scene 3; a buzzer at each clash (`CLASH_AT` in `src/scenes/Problem.tsx`).
+- **When they play:** swooshes on the first `WHOOSH_COUNT` scene changes (`src/Explainer.tsx`, follows `timing` automatically; currently into scenes 2 and 3 only); a ding for each notification landing (`src/scenes/Hook.tsx`, from each notification's `at`), getting louder as they pile up, plus quieter dings in scene 3; a buzzer at each clash (`CLASH_AT` in `src/scenes/Problem.tsx`).
 
 ## Change the look
 

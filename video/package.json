@@ -9,7 +9,7 @@
     "render": "remotion render src/index.ts Explainer out/brokerbrief-explainer.mp4 --codec=h264 --crf=18 && npm run finalise",
     "cover": "remotion still src/index.ts Cover out/cover.png",
     "frames": "node scripts/frames.mjs",
-    "finalise": "ffmpeg -loglevel error -y -i out/brokerbrief-explainer.mp4 -vf \"scale=in_range=full:out_range=tv,format=yuv420p\" -c:v libx264 -profile:v high -crf 18 -preset slow -af \"loudnorm=I=-16:TP=-1.5:LRA=11\" -c:a aac -b:a 192k -ar 48000 -movflags +faststart out/brokerbrief-explainer-linkedin.mp4",
+    "finalise": "ffmpeg -loglevel error -y -i out/brokerbrief-explainer.mp4 -vf \"scale=in_range=full:out_range=tv,format=yuv420p\" -c:v libx264 -profile:v high -crf 18 -preset slow -af \"alimiter=limit=0.89:level=false\" -c:a aac -b:a 192k -ar 48000 -movflags +faststart out/brokerbrief-explainer-linkedin.mp4",
     "sfx": "node scripts/make-sfx.mjs"
   },
   "dependencies": {

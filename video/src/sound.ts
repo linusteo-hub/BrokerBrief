@@ -13,13 +13,18 @@ export const sfx = {
 };
 
 // Volumes are 0–1 multipliers on each file (the files peak near -2 dBFS).
+// The export does not normalise loudness, so these are the real levels.
 export const volume = {
-  whoosh: 0.5,
-  dingFirst: 0.22, // first notification ding…
-  dingLast: 0.5, // …rising to this by the last one, to build the overload
-  dingQuiet: 0.18, // messages dropping into the scene 3 window
-  buzzer: 0.32,
+  whoosh: 0.7,
+  dingFirst: 0.3, // first notification ding…
+  dingLast: 0.7, // …rising to this by the last one, to build the overload
+  dingQuiet: 0.26, // messages dropping into the scene 3 window
+  buzzer: 0.45,
 };
+
+// Swooshes play only on the first N scene changes (into scenes 2 and 3).
+// The later changes, after "The broker makes the call.", are silent.
+export const WHOOSH_COUNT = 2;
 
 // Frames the whoosh starts before each cross-fade, so its swell peaks mid-fade.
 export const WHOOSH_LEAD = 3;

@@ -4,7 +4,7 @@ import {fade} from '@remotion/transitions/fade';
 import {timing} from './copy';
 import {fonts} from './theme';
 import {Background} from './components/Background';
-import {SOUND_ON, WHOOSH_LEAD, sfx, volume} from './sound';
+import {SOUND_ON, WHOOSH_COUNT, WHOOSH_LEAD, sfx, volume} from './sound';
 import {Hook} from './scenes/Hook';
 import {Problem} from './scenes/Problem';
 import {HowItWorks} from './scenes/HowItWorks';
@@ -36,7 +36,7 @@ export const Explainer: React.FC = () => (
   <AbsoluteFill style={{fontFamily: fonts.body, fontFeatureSettings: '"tnum"'}}>
     <Background />
     {SOUND_ON &&
-      sceneStarts.map((start) => (
+      sceneStarts.slice(0, WHOOSH_COUNT).map((start) => (
         <Sequence key={start} from={Math.max(0, start - WHOOSH_LEAD)} durationInFrames={20}>
           <Audio src={staticFile(sfx.whoosh)} volume={volume.whoosh} />
         </Sequence>
