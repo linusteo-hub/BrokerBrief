@@ -1,7 +1,65 @@
-import {colors, fonts, radius, type} from '../theme';
+import {colors, fonts, glass, radius} from '../theme';
 
-// Generic message shapes, drawn from scratch. They copy no messaging app's design:
-// plain rounded rectangles, no logos, no app colours, no avatars.
+// Generic message shapes, drawn from scratch. They copy no messaging app's
+// design: no logos, no app names, no app colours, no avatars.
+
+/** Phone-style notification banner: generic icon, sender, "now", message. */
+export const NotificationBanner: React.FC<{from: string; text: string; style?: React.CSSProperties}> = ({
+  from,
+  text,
+  style,
+}) => (
+  <div
+    style={{
+      display: 'flex',
+      alignItems: 'center',
+      gap: 24,
+      width: 960,
+      height: 128,
+      padding: '0 30px',
+      borderRadius: radius.banner,
+      background: 'rgba(36, 52, 76, 0.78)',
+      backdropFilter: glass.blur,
+      border: `1px solid ${glass.border}`,
+      boxShadow: '0 18px 44px rgba(0,0,0,0.45)',
+      ...style,
+    }}
+  >
+    <div
+      style={{
+        width: 72,
+        height: 72,
+        flexShrink: 0,
+        borderRadius: 18,
+        background: 'linear-gradient(160deg, #3b5478, #22344f)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <BubbleIcon size={40} color={colors.text} />
+    </div>
+    <div style={{flex: 1, minWidth: 0}}>
+      <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'baseline'}}>
+        <div style={{fontFamily: fonts.body, fontWeight: 600, fontSize: 28, color: colors.text}}>{from}</div>
+        <div style={{fontFamily: fonts.body, fontWeight: 500, fontSize: 24, color: colors.muted}}>now</div>
+      </div>
+      <div
+        style={{
+          marginTop: 4,
+          fontFamily: fonts.body,
+          fontSize: 32,
+          color: colors.text,
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+        }}
+      >
+        {text}
+      </div>
+    </div>
+  </div>
+);
 
 export const ChatBubble: React.FC<{text: string; side?: 'left' | 'right'; style?: React.CSSProperties}> = ({
   text,
@@ -11,14 +69,16 @@ export const ChatBubble: React.FC<{text: string; side?: 'left' | 'right'; style?
   <div
     style={{
       display: 'inline-block',
-      padding: '18px 24px',
-      borderRadius: 26,
-      borderBottomLeftRadius: side === 'left' ? 6 : 26,
-      borderBottomRightRadius: side === 'right' ? 6 : 26,
-      background: side === 'left' ? colors.surface : '#24364f',
-      border: `1px solid ${colors.border}`,
-      fontFamily: fonts.mono,
-      fontSize: type.mono,
+      padding: '18px 28px',
+      borderRadius: 30,
+      borderBottomLeftRadius: side === 'left' ? 8 : 30,
+      borderBottomRightRadius: side === 'right' ? 8 : 30,
+      background: side === 'left' ? 'rgba(39, 60, 90, 0.92)' : 'rgba(58, 84, 120, 0.92)',
+      border: `1px solid ${glass.border}`,
+      boxShadow: '0 14px 34px rgba(0,0,0,0.45)',
+      fontFamily: fonts.body,
+      fontWeight: 500,
+      fontSize: 34,
       color: colors.text,
       whiteSpace: 'nowrap',
       ...style,
@@ -33,19 +93,43 @@ export const EmailCard: React.FC<{text: string; style?: React.CSSProperties}> = 
     style={{
       display: 'inline-flex',
       alignItems: 'center',
-      gap: 18,
-      padding: '18px 24px',
-      borderRadius: radius.chip,
-      background: '#121e2c',
-      border: `1px solid ${colors.border}`,
-      fontFamily: fonts.mono,
-      fontSize: type.monoSmall + 2,
+      gap: 16,
+      padding: '18px 26px',
+      borderRadius: 18,
+      background: 'rgba(18, 30, 46, 0.92)',
+      border: `1px solid ${glass.border}`,
+      boxShadow: '0 14px 34px rgba(0,0,0,0.45)',
+      fontFamily: fonts.body,
+      fontWeight: 500,
+      fontSize: 30,
       color: colors.text,
       whiteSpace: 'nowrap',
       ...style,
     }}
   >
-    <EnvelopeIcon size={34} />
+    <EnvelopeIcon size={36} color={colors.blue} />
+    {text}
+  </div>
+);
+
+export const MemoryCloud: React.FC<{text: string; style?: React.CSSProperties}> = ({text, style}) => (
+  <div
+    style={{
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: 14,
+      padding: '16px 26px',
+      borderRadius: 40,
+      border: `2px dashed rgba(154,164,176,0.7)`,
+      background: 'rgba(14, 23, 34, 0.55)',
+      fontFamily: fonts.body,
+      fontSize: 30,
+      color: colors.muted,
+      whiteSpace: 'nowrap',
+      ...style,
+    }}
+  >
+    <ThoughtIcon size={32} color={colors.muted} />
     {text}
   </div>
 );

@@ -1,26 +1,22 @@
-import {AbsoluteFill, useCurrentFrame} from 'remotion';
-import {copy} from '../copy';
-import {colors, video} from '../theme';
-import {progress} from '../components/anim';
-import {TwoLines} from '../components/TwoLines';
+import {useCurrentFrame} from 'remotion';
+import {copy, timing} from '../copy';
+import {blurInOut} from '../components/anim';
+import {Statement} from '../components/Statement';
+import {Headline} from '../components/Text';
 
-/** Scene 4: the dashed "your servers" outline stays as a frame around the statements. */
+// Scene 4: two statements, one at a time, quick blur swap.
+const SWAP = Math.round(timing.positioning / 2);
+
 export const Positioning: React.FC = () => {
   const f = useCurrentFrame();
-  const p = progress(f, 0, 20);
   return (
-    <AbsoluteFill>
-      <div
-        style={{
-          position: 'absolute',
-          inset: video.safe - 20,
-          border: `3px dashed ${colors.amberDim}`,
-          borderRadius: 30,
-          opacity: 0.6 * p,
-        }}
-      />
-      <TwoLines line1={copy.positioning.line1} line2={copy.positioning.line2} swapAt={92} />
-    </AbsoluteFill>
+    <Statement>
+      <div style={blurInOut(f, 2, SWAP - 8)}>
+        <Headline text={copy.positioning.line1} size={96} />
+      </div>
+      <div style={{position: 'absolute', top: 0, left: 0, right: 0, ...blurInOut(f, SWAP)}}>
+        <Headline text={copy.positioning.line2} size={96} />
+      </div>
+    </Statement>
   );
 };
-

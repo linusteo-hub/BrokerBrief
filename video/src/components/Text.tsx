@@ -15,7 +15,7 @@ export const Accented: React.FC<{text: string}> = ({text}) => (
   </>
 );
 
-/** Large Space Grotesk headline. */
+/** Large Space Grotesk headline. Space Grotesk is for headlines and the wordmark only. */
 export const Headline: React.FC<{
   text: string;
   size?: number;
@@ -39,20 +39,21 @@ export const Headline: React.FC<{
   </div>
 );
 
-/** Small uppercase label (Inter). */
-export const Label: React.FC<{text: string; color?: string; style?: React.CSSProperties}> = ({
+/** Eyebrow label: Inter 500, uppercase, 0.08em tracking, 60% opacity. */
+export const Eyebrow: React.FC<{text: string; color?: string; style?: React.CSSProperties}> = ({
   text,
-  color = colors.muted,
+  color = colors.text,
   style,
 }) => (
   <div
     style={{
       fontFamily: fonts.body,
-      fontWeight: 600,
-      fontSize: type.label,
-      letterSpacing: '0.12em',
+      fontWeight: 500,
+      fontSize: type.eyebrow,
+      letterSpacing: '0.08em',
       textTransform: 'uppercase',
       color,
+      opacity: 0.6,
       ...style,
     }}
   >

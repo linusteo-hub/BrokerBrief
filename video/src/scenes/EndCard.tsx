@@ -1,16 +1,16 @@
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {copy} from '../copy';
 import {colors, fonts} from '../theme';
-import {enter} from '../components/anim';
+import {blurInOut} from '../components/anim';
 import {Accented} from '../components/Text';
 
 /** End card: text-only wordmark. */
 export const EndCard: React.FC = () => {
   const f = useCurrentFrame();
   return (
-    <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center'}}>
-      <div style={{...enter(f, 4, {distance: 16}), textAlign: 'center'}}>
-        <Wordmark size={130} />
+    <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', paddingBottom: 100}}>
+      <div style={blurInOut(f, 2)}>
+        <Wordmark size={136} />
       </div>
     </AbsoluteFill>
   );

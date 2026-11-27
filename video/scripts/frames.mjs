@@ -6,7 +6,7 @@ import {mkdirSync} from 'node:fs';
 
 const frames = process.argv.slice(2).length
   ? process.argv.slice(2).map(Number)
-  : [0, 60, 200, 290, 330, 450, 560, 640, 720, 810, 900, 1020, 1110, 1200];
+  : [0, 60, 114, 172, 212, 272, 322, 389, 449, 559, 629, 736, 796, 864, 946, 1022];
 mkdirSync('out/frames', {recursive: true});
 const browser = process.env.BROWSER ? [`--browser-executable=${process.env.BROWSER}`] : [];
 for (const fr of frames) {

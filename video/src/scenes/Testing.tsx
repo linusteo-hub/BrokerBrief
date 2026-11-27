@@ -1,33 +1,23 @@
-import {AbsoluteFill, useCurrentFrame} from 'remotion';
+import {useCurrentFrame} from 'remotion';
 import {copy} from '../copy';
-import {colors, video} from '../theme';
-import {enter, progress} from '../components/anim';
+import {colors} from '../theme';
+import {STAGGER, blurInOut, progress} from '../components/anim';
+import {Statement} from '../components/Statement';
 import {Headline} from '../components/Text';
 
-/** Scene 5: testing announcement, both lines together (5 words). */
+// Scene 6: testing announcement, both lines together (5 words).
 export const Testing: React.FC = () => {
   const f = useCurrentFrame();
-  const bar = progress(f, 30, 50);
+  const bar = progress(f, 20, 30);
   return (
-    <AbsoluteFill>
-      <div style={{position: 'absolute', left: video.safe + 20, right: video.safe + 20, top: 0, bottom: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center'}}>
-        <div style={enter(f, 6)}>
-          <Headline text={copy.testing.line1} size={100} />
-        </div>
-        <div style={{marginTop: 30, ...enter(f, 22)}}>
-          <Headline text={`[${copy.testing.line2}]`} size={100} />
-        </div>
-        <div
-          style={{
-            marginTop: 60,
-            height: 6,
-            width: 520 * bar,
-            background: colors.amber,
-            borderRadius: 3,
-          }}
-        />
+    <Statement>
+      <div style={blurInOut(f, 2)}>
+        <Headline text={copy.testing.line1} size={104} />
       </div>
-    </AbsoluteFill>
+      <div style={{marginTop: 24, ...blurInOut(f, 2 + STAGGER * 3)}}>
+        <Headline text={copy.testing.line2} size={104} />
+      </div>
+      <div style={{marginTop: 48, height: 6, width: 520 * bar, background: colors.amber, borderRadius: 3}} />
+    </Statement>
   );
 };
-

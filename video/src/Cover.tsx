@@ -2,25 +2,25 @@ import {AbsoluteFill} from 'remotion';
 import {Background} from './components/Background';
 import {Hook} from './scenes/Hook';
 import {Wordmark} from './scenes/EndCard';
-import {colors, video} from './theme';
+import {fonts, video} from './theme';
 
-// Thumbnail: the hook frame plus a small wordmark, so the post preview reads on its own.
+// Thumbnail: the hook at its busiest moment, plus a small wordmark.
+export const COVER_FRAME = 114; // after the last banner has landed
+
 export const Cover: React.FC = () => (
-  <AbsoluteFill>
+  <AbsoluteFill style={{fontFamily: fonts.body, fontFeatureSettings: '"tnum"'}}>
     <Background />
-    <Hook />
+    <Hook frameOverride={COVER_FRAME} />
     <div
       style={{
         position: 'absolute',
-        left: video.safe,
-        bottom: video.safe,
-        padding: '10px 22px',
-        borderRadius: 12,
-        background: 'rgba(8,13,20,0.92)',
-        border: `1px solid ${colors.border}`,
+        // Inside the question plate, top right, where the first line leaves room.
+        right: video.safe + 44,
+        top: 725 - 150 + 44,
+        zIndex: 2000,
       }}
     >
-      <Wordmark size={52} />
+      <Wordmark size={44} />
     </div>
   </AbsoluteFill>
 );

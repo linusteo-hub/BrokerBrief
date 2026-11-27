@@ -1,82 +1,162 @@
 // All on-screen text and all timings live in this one file.
 // Durations are in frames at 30 fps: 30 frames = 1 second.
-// Every vessel, figure and message below is invented for illustration.
+// Every vessel, company, figure and message below is invented for illustration.
+// Words inside [ ] are drawn in amber.
 
 export const timing = {
-  hook: 120, // 0.0–4.0 s
-  problem: 180, // 4.0–10.0 s
-  how: 360, // 10.0–22.0 s
-  positioning: 180, // 22.0–28.0 s
-  testing: 120, // 28.0–32.0 s
-  cta: 180, // 32.0–38.0 s
-  end: 75, // 38.0–40.5 s
-  fade: 9, // cross-fade length at the start and end of each scene
+  hook: 150, // scene 1
+  problem: 195, // scene 2
+  how: 375, // scene 3
+  positioning: 126, // scene 4
+  question: 90, // scene 5
+  testing: 84, // scene 6
+  end: 81, // end card
+  transition: 8, // neighbouring scenes cross-fade for this many frames
 };
 
-// Add a new scene's duration here too, or the video will be cut short.
-export const totalFrames =
-  timing.hook + timing.problem + timing.how + timing.positioning + timing.testing + timing.cta + timing.end;
+// Each transition overlaps two scenes, so it shortens the total.
+// If you add a scene, add it to this list too.
+const scenes = [timing.hook, timing.problem, timing.how, timing.positioning, timing.question, timing.testing, timing.end];
+export const totalFrames = scenes.reduce((a, b) => a + b, 0) - (scenes.length - 1) * timing.transition;
 
 export const copy = {
   hook: {
     headline: "Where's last week's [counter?]",
-    // Background clutter: fictional chat and email fragments, deliberately dim.
-    clutter: [
-      {kind: 'chat', text: 'rvtd 14.50 last, can you improve?', side: 'left'},
-      {kind: 'email', text: 'RE: FW: MV KESTREL DAWN – firm offer'},
-      {kind: 'chat', text: 'chrtrs cnt 14.10 pmt', side: 'right'},
-      {kind: 'chat', text: 'laycan 12–16 Jan ok?', side: 'left'},
-      {kind: 'email', text: 'Recap – 55,000 mt coal 10% moloo'},
-      {kind: 'chat', text: 'dem was 12k or 11.5k??', side: 'right'},
-      {kind: 'chat', text: 'pls fwd last cp', side: 'left'},
-      {kind: 'chat', text: 'who has the latest version?', side: 'right'},
+    // Phone-style notification banners (generic: no app name, no logo).
+    // `at` is the frame it lands; negative = already there at frame 0.
+    notifications: [
+      {from: 'Owners’ desk', text: 'Revert 14.50, can you improve?', at: -40},
+      {from: 'Charterers', text: 'Counter 14.10 pmt, last done', at: -32},
+      {from: 'Ops · Kestrel Dawn', text: 'ETA moved. Laycan still ok?', at: -24},
+      {from: 'Owners’ desk', text: 'Dem was 12k or 11.5k?', at: 14},
+      {from: 'Chartering team', text: 'Who has the latest recap?', at: 27},
+      {from: 'Charterers', text: 'Need firm by 16:00', at: 38},
+      {from: 'Owners’ desk', text: 'SHEX or SHINC? Pls confirm', at: 48},
+      {from: 'Broker · London', text: 'Fwd last CP pls', at: 57},
+      {from: 'Ops · Kestrel Dawn', text: 'NOR turn time 12 or 6 hrs?', at: 65},
+      {from: 'Charterers', text: 'Subs lifted? Pls advise', at: 72},
+      {from: 'Owners’ desk', text: 'Re: Re: Re: freight idea', at: 78},
+      {from: 'Chartering team', text: 'Did they take 10k pwwd?', at: 84},
+      {from: 'Charterers', text: 'Which version is final?', at: 89},
+      {from: 'Owners’ desk', text: 'Still waiting on your reply', at: 94},
+    ],
+    // Chat bubbles that fly out from behind the question.
+    bursts: [
+      'rvtd 14.50?',
+      'dem 12k??',
+      'laycan 12–16 or 14–18?',
+      'pls fwd recap',
+      'cnt 14.10 pmt',
+      'which CP?',
+      'subs?',
+      'last done?',
+      'SHEX UU or SHINC?',
+      'firm by 16:00',
+      'who agreed 11.5k?',
+      'v3 or v4?',
     ],
   },
   problem: {
-    columns: ['Chats', 'Email', 'Memory'],
     line1: 'Deals live in chats, email and memory.',
     line2: 'Terms change. Versions get missed.',
-    versionOld: {tag: 'v2', label: 'Demurrage', value: 'USD 12,000 pdpr'},
-    versionNew: {tag: 'v3', label: 'Demurrage', value: 'USD 11,500 pdpr'},
+    // Fragments that scramble around the screen.
+    scramble: [
+      {kind: 'chat', text: 'cnt 14.10?'},
+      {kind: 'email', text: 'RE: FW: Kestrel Dawn'},
+      {kind: 'memory', text: 'dem was 12k?'},
+      {kind: 'chat', text: 'ok 14.25 fm'},
+      {kind: 'email', text: 'Recap v2'},
+      {kind: 'memory', text: 'which CP?'},
+      {kind: 'chat', text: 'subs rcvrs'},
+      {kind: 'email', text: 'RE: RE: laycan'},
+      {kind: 'memory', text: 'laycan…?'},
+      {kind: 'chat', text: 'pls fwd last'},
+      {kind: 'email', text: 'Recap v3 (final)'},
+      {kind: 'memory', text: 'agreed on call?'},
+    ],
+    // Two versions of one term that collide.
+    clashes: [
+      {label: 'Demurrage', a: {value: 'USD 12,000 pdpr', src: 'Email · Mon'}, b: {value: 'USD 11,500 pdpr', src: 'Chat · Tue'}},
+      {label: 'Laycan', a: {value: '12–16 Jan', src: 'Recap v2'}, b: {value: '14–18 Jan', src: 'Chat · Wed'}},
+      {label: 'Load terms', a: {value: 'SHEX UU', src: 'Email · Tue'}, b: {value: 'SHINC', src: 'From memory'}},
+    ],
+    conflict: 'Conflict',
   },
   how: {
-    kicker: "What we're building",
-    box: 'Your servers',
-    node: 'private AI',
-    illustration: 'Illustration',
-    cardTitle: 'Deal terms',
-    // Incoming messages. Each term row below points back to one of these by index.
-    messages: [
-      {kind: 'chat', label: 'chat 14:02'},
-      {kind: 'email', label: 'email 09:41'},
-      {kind: 'chat', label: 'chat 16:15'},
+    eyebrow: "What we're building",
+    frame: 'Your servers',
+    app: {
+      name: 'BrokerBrief',
+      tabs: ['My fixes', 'Desk memory'],
+      ai: 'Private AI',
+      title: 'My fixes',
+      live: '3 live',
+      concept: 'Concept · fictional data',
+    },
+    // Messages that drop in and become the fix cards (one per fix, same order).
+    incoming: [
+      {from: 'Owners’ desk', text: 'Counter 14.25 pmt, reply by 12:30'},
+      {from: 'Owners’ desk', text: 'Firm offer on wheat, expires 14:00'},
+      {from: 'Charterers', text: 'Coal: 2 subjects still open'},
     ],
+    stages: ['Mandate', 'Market', 'Offer', 'Counter', 'Subjects', 'Fixed'],
+    fixes: [
+      {
+        cargo: '58,000 mt bauxite',
+        parties: 'Corvane Minerals ↔ Tessaly Bulk',
+        route: 'Port Hedland → Qingdao · Laycan 12–14 Jan',
+        stage: 3,
+        status: 'Countering',
+        next: 'Review owners’ counter · reply due 12:30 SGT',
+      },
+      {
+        cargo: '42,000 mt wheat',
+        parties: 'Harrowfield Grain ↔ Ostrava Maritime',
+        route: 'Santos → Qingdao · Laycan 18–21 Jan',
+        stage: 2,
+        status: 'Firm offer',
+        next: 'Owners’ offer expires 14:00 SGT',
+      },
+      {
+        cargo: '65,000 mt coal',
+        parties: 'Eastmere Trading ↔ Kestrel Carriers',
+        route: 'Newcastle → Kaohsiung · Laycan 5–8 Feb',
+        stage: 4,
+        status: 'Subjects',
+        next: '2 subjects still open',
+      },
+    ],
+    // Detail panel for the first fix.
+    vessel: 'MV Kestrel Dawn',
+    countersLabel: 'Freight counters',
+    counters: [
+      {who: 'Owners', value: '14.50'},
+      {who: 'Charterers', value: '14.10'},
+      {who: 'Owners', value: '14.25'},
+    ],
+    termsLabel: 'Terms · with source',
     terms: [
-      {label: 'Vessel', value: 'MV Kestrel Dawn', source: 0},
-      {label: 'Cargo', value: '55,000 mt coal 10% moloo', source: 1},
-      {label: 'Freight', value: 'USD 14.25 pmt', source: 2},
-      {label: 'Laycan', value: '12–16 Jan 2027', source: 0},
-      {label: 'Load', value: '10,000 mt pwwd SHEX UU', source: 1},
-      {label: 'NOR', value: '12 hrs turn time', source: 1},
-      {label: 'Demurrage', value: 'USD 11,500 pdpr', source: 2},
+      {label: 'Freight', value: 'USD 14.25 pmt', source: 'Chat · 16:15'},
+      {label: 'Laycan', value: '12–14 Jan 2027', source: 'Chat · 14:02'},
+      {label: 'Load', value: '10,000 mt pwwd SHEX UU', source: 'Email · 09:41'},
+      {label: 'NOR', value: '12 hrs turn time', source: 'Email · 09:41'},
+      {label: 'Demurrage', value: 'USD 11,500 pdpr', source: 'Chat · 16:15'},
     ],
     caption1: 'Every offer and counter, with its source.',
     caption2: 'The broker makes the call.',
   },
   positioning: {
-    // Words wrapped in [ ] are drawn in amber.
     line1: 'Private AI that runs on [your own servers.]',
     line2: 'Your deals never leave [your firm.]',
   },
+  question: {
+    line: '[Brokers:] how do you track counters today?',
+  },
   testing: {
     line1: 'Testing in December.',
-    line2: 'Results here.',
-  },
-  cta: {
-    line1: '[Brokers:] how do you track counters today?',
-    line2: '15 minutes. DM me.',
+    line2: '[Results here.]',
   },
   end: {
-    wordmark: 'Broker[Brief]', // [ ] = amber
+    wordmark: 'Broker[Brief]',
   },
 };

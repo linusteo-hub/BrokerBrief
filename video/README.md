@@ -1,6 +1,6 @@
 # BrokerBrief explainer video
 
-A 40.5-second, 1080×1350 (4:5) LinkedIn video built with [Remotion](https://www.remotion.dev): every frame is React code. No audio. All vessels, figures and messages are invented.
+A 35-second, 1080×1350 (4:5) LinkedIn video built with [Remotion](https://www.remotion.dev): every frame is React code. No audio. All vessels, figures and messages are invented.
 
 ## Set up (once)
 
@@ -28,25 +28,34 @@ npm install
 All on-screen text is in **`src/copy.ts`**. Edit the string, save, and Studio updates.
 
 - Words in `[square brackets]` are drawn in amber, e.g. `'Private AI that runs on [your own servers.]'`.
+- Scene 1 notifications: `copy.hook.notifications`; `at` is the frame each one lands (negative = already on screen at frame 0). Bubbles that burst from the question: `copy.hook.bursts`.
+- Scene 2: `copy.problem.scramble` (fragments that fly around) and `copy.problem.clashes` (pairs of conflicting terms).
+- Scene 3 concept screen: `copy.how.fixes`, `copy.how.counters`, `copy.how.terms` (each term's `source` is shown as a chip).
 - Line breaks are automatic (balanced wrapping). Keep each statement to about 8 words. Longer text will wrap onto more lines, and at some point it will push against the scene's edges. Re-check with `npm run frames` after any wording change.
-- The terms card rows are `copy.how.terms`. `source` is the index of the message in `copy.how.messages` that the row points back to.
 
 ## Change the timings
 
-Scene lengths are in `timing` at the top of `src/copy.ts`, in frames (30 frames = 1 second). Changing a scene's length moves every later scene automatically. `totalFrames` adds them up. If you add a scene, add it there too.
+Scene lengths are in `timing` at the top of `src/copy.ts`, in frames (30 frames = 1 second). Changing a scene's length moves every later scene automatically. Neighbouring scenes cross-fade for `timing.transition` frames, so the total is the sum of scenes minus the overlaps; `totalFrames` works this out. If you add a scene, add it to the `scenes` list there and in `src/Explainer.tsx`.
 
 Beats inside a scene (when a caption swaps, when rows start typing) are constants at the top of each scene file:
 
-- `src/scenes/Problem.tsx`: `swap`, when the second caption takes over.
-- `src/scenes/HowItWorks.tsx`: the `BEAT` object (kicker, box, messages, node, rows, captions).
-- `src/scenes/Positioning.tsx`: `swapAt={92}`.
-- `src/scenes/Cta.tsx`: `swap`.
+- `src/scenes/Hook.tsx`: `BURST_START`, `BURST_GAP` (how fast bubbles burst out).
+- `src/scenes/Problem.tsx`: `CAPTION_SWAP`, `CLASH_AT` (frame each pair collides).
+- `src/scenes/HowItWorks.tsx`: the `BEAT` object (window, cards, stages, detail view, captions).
+- `src/scenes/Positioning.tsx`: `SWAP` (half the scene by default).
+- `src/Cover.tsx`: `COVER_FRAME`, which frame of the hook the thumbnail uses.
+
+Motion rules live in `src/components/anim.ts`: one ease-out curve, 0.3–0.6 s per element (`DUR`), ~80 ms stagger (`STAGGER`), and `blurInOut` for the blur-in / motion-blur-out of big statements.
 
 If you shorten a scene, keep its beats inside the new length, or later beats will never show.
 
 ## Change the look
 
-Colours, fonts, type sizes and the 60 px safe margin are in **`src/theme.ts`**. Colours mirror `styles/tokens.css` in the main app. Fonts are bundled in `public/fonts/` (SIL Open Font License; licence files alongside), so rendering needs no network.
+Colours, glass settings, fonts, type sizes and the 60 px safe margin are in **`src/theme.ts`**. Colours mirror `styles/tokens.css` in the main app. Space Grotesk is for headlines only; everything else is Inter with tabular figures. Fonts are bundled in `public/fonts/` (SIL Open Font License; licence files alongside), so rendering needs no network.
+
+Sizes are scaled for a phone: the canvas is 1080 px wide but shows at about a third of that, so a web-UI size of 11–13 px becomes 24–28 px here.
+
+Shared pieces in `src/components/`: `Glass.tsx` (frosted card with the top-edge light sweep, status chips with coloured dots: blue ok, red conflict, green live, amber current), `Messages.tsx` (generic notification banner, chat bubble, email card, memory cloud), `Background.tsx` (glow drift and radial grid), `Statement.tsx` (places big lines slightly above centre).
 
 ## Structure
 
@@ -56,11 +65,13 @@ src/
   theme.ts       colours, fonts, sizes
   Explainer.tsx  scene order
   Cover.tsx      thumbnail
-  scenes/        one component per scene
-  components/    shared pieces (text, message shapes, animation helpers)
+  scenes/        one component per scene: Hook, Problem, HowItWorks,
+                 Positioning, Question, Testing, EndCard
+  components/    shared pieces (glass cards, chips, messages, text, motion)
 ```
 
 ## Before posting
 
 - Remotion's licence is free for individuals and companies of up to three people. Check the current terms on remotion.dev if the team grows.
-- "MV Kestrel Dawn" is invented, but not checked against real ship registers. Search a public vessel database before posting.
+- "MV Kestrel Dawn" and the company names in scene 3 (Corvane Minerals, Tessaly Bulk, Harrowfield Grain, Ostrava Maritime, Eastmere Trading, Kestrel Carriers) are invented but not checked against real registers. Search them before posting.
+- Scene 3 is a concept screen. It carries "What we're building" and "Concept · fictional data" so it doesn't read as a shipped product; keep both if you edit it.

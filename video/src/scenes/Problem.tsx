@@ -1,160 +1,154 @@
 import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
 import {copy} from '../copy';
-import {colors, fonts, radius, type, video} from '../theme';
-import {enter, progress} from '../components/anim';
-import {BubbleIcon, EnvelopeIcon, ThoughtIcon} from '../components/Messages';
-import {Headline} from '../components/Text';
+import {colors, fonts, glass, video} from '../theme';
+import {DUR, blurInOut, progress} from '../components/anim';
+import {Chip, GlassCard} from '../components/Glass';
+import {ChatBubble, EmailCard, MemoryCloud} from '../components/Messages';
+import {Eyebrow, Headline} from '../components/Text';
 
-// Short fictional fragments under each column (kept under ~15 characters to fit).
-const fragments = [
-  ['cnt 14.10?', 'ok 14.25 fm', 'sub rcvrs'],
-  ['RE: Kestrel', 'FW: recap v2', 'RE: RE: dem'],
-  ['dem 12k?', 'laycan…?', 'which cp?'],
-];
-const icons = [BubbleIcon, EnvelopeIcon, ThoughtIcon];
+// Scene 2: chats, emails and memory scramble around; conflicting versions of
+// the same term crash into each other.
 
-const colW = (1080 - 2 * video.safe - 2 * 24) / 3;
+const CAPTION_SWAP = 96;
+const CLASH_AT = [40, 80, 120]; // frame each pair collides
+const CLASH_TOP = [360, 600, 840];
+const CARD_W = 440;
+const MEET_OVERLAP = 44;
+
+// Rough widths so each fragment's wandering path stays inside the safe area.
+const estWidth = (kind: string, text: string) => text.length * 17 + (kind === 'chat' ? 64 : 110);
 
 export const Problem: React.FC = () => {
   const f = useCurrentFrame();
-  const swap = 95; // frame where the second caption and the version cards take over
-  const colsDim = interpolate(f, [swap - 10, swap + 10], [0.55, 0.3], {
+  const t = f / 30;
+  const {problem} = copy;
+  // Things speed up as the scene goes on: the overwhelm builds.
+  const phase = t * (1 + t * 0.22);
+  const scrambleDim = interpolate(f, [CLASH_AT[0] - 10, CLASH_AT[0] + 20], [0.95, 0.62], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
 
   return (
     <AbsoluteFill>
-      {/* Three sources, side by side */}
+      {/* Scrambling fragments */}
+      {[...problem.scramble, ...problem.scramble].map((m, i) => {
+        const w = estWidth(m.kind, m.text);
+        const ax = (960 - w) / 2;
+        const cx = 540 + ax * Math.sin(phase * (0.9 + (i % 4) * 0.23) + i * 1.9);
+        const cy = 820 + 420 * Math.cos(phase * (0.7 + (i % 3) * 0.29) + i * 2.6);
+        const rot = Math.sin(phase * 1.3 + i) * 7;
+        const appear = progress(f, i * 1.6, DUR.base);
+        const style: React.CSSProperties = {
+          position: 'absolute',
+          left: cx - w / 2,
+          top: cy - 40,
+          opacity: appear * scrambleDim,
+          transform: `rotate(${rot}deg) scale(${0.8 + 0.2 * appear})`,
+        };
+        if (m.kind === 'chat') return <ChatBubble key={i} text={m.text} side={i % 2 ? 'right' : 'left'} style={style} />;
+        if (m.kind === 'email') return <EmailCard key={i} text={m.text} style={style} />;
+        return <MemoryCloud key={i} text={m.text} style={style} />;
+      })}
+
+      {/* Clashing versions */}
+      {problem.clashes.map((c, k) => (
+        <Clash key={c.label} frame={f} at={CLASH_AT[k]} top={CLASH_TOP[k]} clash={c} conflict={problem.conflict} />
+      ))}
+
+      {/* Caption plate, upper third */}
       <div
         style={{
           position: 'absolute',
-          top: 110,
           left: video.safe,
           right: video.safe,
-          display: 'flex',
-          gap: 24,
-          opacity: colsDim,
+          top: 90,
+          height: 210,
+          borderRadius: 30,
+          background: 'rgba(8, 13, 20, 0.88)',
+          backdropFilter: glass.blur,
+          border: `1px solid ${glass.border}`,
+          boxShadow: '0 30px 80px rgba(0,0,0,0.6)',
+          zIndex: 1000,
         }}
       >
-        {copy.problem.columns.map((name, c) => {
-          const Icon = icons[c];
-          const isMemory = c === 2;
-          return (
-            <div key={name} style={{width: colW, ...enter(f, 4 + c * 8)}}>
-              <div style={{display: 'flex', alignItems: 'center', gap: 14, marginBottom: 26}}>
-                <Icon size={40} color={colors.amber} />
-                <div style={{fontFamily: fonts.headline, fontWeight: 700, fontSize: 44, color: colors.text}}>
-                  {name}
-                </div>
-              </div>
-              {fragments[c].map((t, i) => (
-                <div
-                  key={t}
-                  style={{
-                    marginBottom: 16,
-                    padding: '14px 18px',
-                    borderRadius: radius.chip,
-                    border: `1.5px ${isMemory ? 'dashed' : 'solid'} ${colors.border}`,
-                    background: isMemory ? 'transparent' : colors.surface,
-                    fontFamily: fonts.mono,
-                    fontSize: type.monoSmall,
-                    fontStyle: isMemory ? 'italic' : 'normal',
-                    color: isMemory ? colors.muted : colors.text,
-                    whiteSpace: 'nowrap',
-                    ...enter(f, 14 + c * 8 + i * 6, {distance: 16}),
-                  }}
-                >
-                  {t}
-                </div>
-              ))}
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Two versions of the same term: the newer one slides in behind and is easy to miss. */}
-      <VersionCards frame={f} start={swap} />
-
-      {/* Captions */}
-      <div style={{position: 'absolute', left: video.safe, right: video.safe, bottom: video.safe + 10}}>
-        <div style={{position: 'absolute', bottom: 0, ...enter(f, 8, {exitAt: swap - 14})}}>
-          <Headline text={copy.problem.line1} size={type.caption + 8} />
+        <div style={{position: 'absolute', inset: '0 44px', display: 'flex', alignItems: 'center', ...blurInOut(f, 2, CAPTION_SWAP - 10)}}>
+          <Headline text={problem.line1} size={70} />
         </div>
-        <div style={{position: 'absolute', bottom: 0, ...enter(f, swap + 4)}}>
-          <Headline text={copy.problem.line2} size={type.caption + 8} />
+        <div style={{position: 'absolute', inset: '0 44px', display: 'flex', alignItems: 'center', ...blurInOut(f, CAPTION_SWAP)}}>
+          <Headline text={problem.line2} size={70} />
         </div>
       </div>
     </AbsoluteFill>
   );
 };
 
-const VersionCard: React.FC<{tag: string; label: string; value: string; accent?: boolean}> = ({
-  tag,
-  label,
-  value,
-  accent,
-}) => (
-  <div
-    style={{
-      width: 720,
-      padding: '30px 36px',
-      borderRadius: radius.card,
-      background: accent ? '#162539' : colors.surface,
-      border: `1.5px solid ${accent ? colors.amberDim : colors.border}`,
-      boxShadow: '0 24px 60px rgba(0,0,0,0.5)',
-      display: 'flex',
-      alignItems: 'center',
-      gap: 26,
-    }}
-  >
-    <div
+type ClashData = (typeof copy.problem.clashes)[number];
+
+const Clash: React.FC<{frame: number; at: number; top: number; clash: ClashData; conflict: string}> = ({
+  frame,
+  at,
+  top,
+  clash,
+  conflict,
+}) => {
+  const travel = 16; // frames to fly in
+  const p = progress(frame, at - travel, travel);
+  if (p <= 0) return null;
+  // Rest positions: the two cards overlap slightly at the centre seam.
+  const leftRest = 540 - CARD_W + MEET_OVERLAP / 2;
+  const rightRest = 540 - MEET_OVERLAP / 2;
+  // Impact shake: decays over ~10 frames after contact.
+  const since = frame - at;
+  const shake = since >= 0 && since < 12 ? Math.sin(since * 2.4) * 10 * (1 - since / 12) : 0;
+  const leftX = -CARD_W + (leftRest + CARD_W) * p - shake;
+  const rightX = 1080 + (rightRest - 1080) * p + shake;
+  const hit = progress(frame, at, 6);
+  const chipP = progress(frame, at + 2, DUR.fast);
+
+  const card = (v: {value: string; src: string}, _side: 'a' | 'b') => (
+    <GlassCard
+      frame={frame}
+      start={at - travel}
+      strong
       style={{
-        fontFamily: fonts.mono,
-        fontSize: type.monoSmall,
-        fontWeight: 500,
-        padding: '6px 14px',
-        borderRadius: 8,
-        color: accent ? colors.amber : colors.muted,
-        border: `1.5px solid ${accent ? colors.amber : colors.border}`,
+        width: CARD_W,
+        padding: '22px 26px',
+        border: `1.5px solid ${hit > 0 ? `rgba(255,107,107,${0.25 + 0.6 * hit})` : glass.border}`,
       }}
     >
-      {tag}
-    </div>
-    <div style={{fontFamily: fonts.body, fontSize: type.body, fontWeight: 500, color: colors.muted}}>{label}</div>
-    <div style={{fontFamily: fonts.mono, fontSize: type.body, color: colors.text, marginLeft: 'auto'}}>{value}</div>
-  </div>
-);
-
-const VersionCards: React.FC<{frame: number; start: number}> = ({frame, start}) => {
-  const front = progress(frame, start - 4, 18);
-  const back = progress(frame, start + 22, 30);
-  const {versionOld, versionNew} = copy.problem;
-  return (
-    <div style={{position: 'absolute', top: 590, left: 0, right: 0, height: 300}}>
-      {/* v3 (newer) sits behind, half hidden: the change that gets missed */}
+      <Eyebrow text={clash.label} />
       <div
         style={{
-          position: 'absolute',
-          left: 1080 - video.safe - 720,
-          top: 0,
-          opacity: back * 0.85,
-          transform: `translateX(${(1 - back) * 260}px)`,
+          marginTop: 6,
+          fontFamily: fonts.body,
+          fontWeight: 600,
+          fontSize: 38,
+          fontFeatureSettings: '"tnum"',
+          color: colors.text,
+          whiteSpace: 'nowrap',
         }}
       >
-        <VersionCard {...versionNew} accent />
+        {v.value}
       </div>
-      {/* v2 (older) stays in front, the one everyone is still quoting */}
+      <Chip text={v.src} dot="blue" size={24} style={{marginTop: 12}} />
+    </GlassCard>
+  );
+
+  return (
+    <div style={{position: 'absolute', top, left: 0, right: 0, zIndex: 500 + at}}>
+      <div style={{position: 'absolute', left: leftX, transform: `rotate(${-2.5 * hit}deg)`}}>{card(clash.a, 'a')}</div>
+      <div style={{position: 'absolute', left: rightX, transform: `rotate(${2.5 * hit}deg)`}}>{card(clash.b, 'b')}</div>
       <div
         style={{
           position: 'absolute',
-          left: video.safe,
-          top: 80,
-          opacity: front,
-          transform: `translateY(${(1 - front) * 30}px)`,
+          left: 540,
+          top: -26,
+          transform: `translateX(-50%) scale(${0.8 + 0.2 * chipP})`,
+          opacity: chipP,
         }}
       >
-        <VersionCard {...versionOld} />
+        <Chip text={conflict} dot="red" size={26} style={{border: `1px solid rgba(255,107,107,0.6)`}} />
       </div>
     </div>
   );
