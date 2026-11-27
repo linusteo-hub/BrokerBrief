@@ -10,8 +10,6 @@ const faces: Array<[string, string, string]> = [
   ['Inter', 'inter-latin-400-normal.woff2', '400'],
   ['Inter', 'inter-latin-500-normal.woff2', '500'],
   ['Inter', 'inter-latin-600-normal.woff2', '600'],
-  ['JetBrains Mono', 'jetbrains-mono-latin-400-normal.woff2', '400'],
-  ['JetBrains Mono', 'jetbrains-mono-latin-500-normal.woff2', '500'],
 ];
 
 for (const [family, file, weight] of faces) {
