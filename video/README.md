@@ -20,6 +20,7 @@ npm install
 | `npm run render` | Full render, then converts to standard-range H.264 + AAC audio (peak-limited, not loudness-normalised, so `src/sound.ts` volumes are the real levels), with fast-start: **`out/brokerbrief-explainer-linkedin.mp4` is the file to upload.** |
 | `npm run sfx` | Re-generates the three sound files in `public/sfx/` from `scripts/make-sfx.mjs`. |
 | `npm run cover` | Thumbnail still (`out/cover.png`). |
+| `npm run scenes` | One full-resolution PNG per scene into `out/scenes/` (frames listed in `scripts/scenes.mjs`; update them if you change timings). |
 | `npm run frames` | One still per scene beat into `out/frames/` for checking. |
 
 `out/` and `node_modules/` are gitignored. Renders are never committed.
