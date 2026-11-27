@@ -1,0 +1,25 @@
+{
+  "name": "brokerbrief-explainer",
+  "private": true,
+  "version": "1.0.0",
+  "description": "BrokerBrief LinkedIn announcement video (Remotion).",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "preview": "remotion render src/index.ts Explainer out/preview.mp4 --scale=0.5 --x264-preset=veryfast --crf=28",
+    "render": "remotion render src/index.ts Explainer out/brokerbrief-explainer.mp4 --codec=h264 --crf=18 && npm run finalise",
+    "cover": "remotion still src/index.ts Cover out/cover.png",
+    "frames": "node scripts/frames.mjs",
+    "finalise": "ffmpeg -loglevel error -y -i out/brokerbrief-explainer.mp4 -vf \"scale=in_range=full:out_range=tv,format=yuv420p\" -c:v libx264 -profile:v high -crf 18 -preset slow -movflags +faststart -an out/brokerbrief-explainer-linkedin.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.547",
+    "@remotion/fonts": "4.0.547",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.547"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.12",
+    "typescript": "5.6.3"
+  }
+}
