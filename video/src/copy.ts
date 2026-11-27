@@ -88,7 +88,7 @@ export const copy = {
     app: {
       name: 'BrokerBrief',
       tabs: ['My fixes', 'Desk memory'],
-      ai: 'Private AI',
+      ai: 'Runs privately',
       title: 'My fixes',
       live: '3 live',
       concept: 'Concept · fictional data',
@@ -150,7 +150,7 @@ export const copy = {
     caption2: 'The broker makes the call.',
   },
   positioning: {
-    line1: 'Private AI that runs on [your own servers.]',
+    line1: 'Runs privately on [your own servers.]',
     line2: 'Your deals never leave [your firm.]',
   },
   question: {

@@ -28,7 +28,7 @@ npm install
 
 All on-screen text is in **`src/copy.ts`**. Edit the string, save, and Studio updates.
 
-- Words in `[square brackets]` are drawn in amber, e.g. `'Private AI that runs on [your own servers.]'`.
+- Words in `[square brackets]` are drawn in amber, e.g. `'Runs privately on [your own servers.]'`.
 - Scene 1 notifications: `copy.hook.notifications`; `at` is the frame each one lands (negative = already on screen at frame 0). Bubbles that burst from the question: `copy.hook.bursts`.
 - Scene 2: `copy.problem.scramble` (fragments that fly around) and `copy.problem.clashes` (pairs of conflicting terms).
 - Scene 3 concept screen: `copy.how.fixes`, `copy.how.counters`, `copy.how.terms` (each term's `source` is shown as a chip).
