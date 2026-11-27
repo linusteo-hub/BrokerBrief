@@ -104,23 +104,23 @@ export const copy = {
       {
         cargo: '58,000 mt bauxite',
         parties: 'Corvane Minerals ↔ Tessaly Bulk',
-        route: 'Port Hedland → Qingdao · Laycan 12–14 Jan',
+        route: 'Port Hedland → Qingdao · 12–14 Jan',
         stage: 3,
         status: 'Countering',
-        next: 'Review owners’ counter · reply due 12:30 SGT',
+        next: 'Reply due 12:30 SGT',
       },
       {
         cargo: '42,000 mt wheat',
         parties: 'Harrowfield Grain ↔ Ostrava Maritime',
-        route: 'Santos → Qingdao · Laycan 18–21 Jan',
+        route: 'Santos → Qingdao · 18–21 Jan',
         stage: 2,
         status: 'Firm offer',
-        next: 'Owners’ offer expires 14:00 SGT',
+        next: 'Offer expires 14:00 SGT',
       },
       {
         cargo: '65,000 mt coal',
         parties: 'Eastmere Trading ↔ Kestrel Carriers',
-        route: 'Newcastle → Kaohsiung · Laycan 5–8 Feb',
+        route: 'Newcastle → Kaohsiung · 5–8 Feb',
         stage: 4,
         status: 'Subjects',
         next: '2 subjects still open',
@@ -128,19 +128,23 @@ export const copy = {
     ],
     // Detail panel for the first fix.
     vessel: 'MV Kestrel Dawn',
-    countersLabel: 'Freight counters',
+    countersLabel: 'Freight · counters',
     counters: [
       {who: 'Owners', value: '14.50'},
       {who: 'Charterers', value: '14.10'},
       {who: 'Owners', value: '14.25'},
     ],
-    termsLabel: 'Terms · with source',
+    // Freight tile: the counter trail above, latest figure in amber.
+    freightUnit: 'USD pmt',
+    freightSource: 'Chat · 16:15',
+    // Term tiles: `value` is the big figure, `unit` sits beside it, `detail`
+    // is one short line under it (empty string keeps the row height so figures
+    // line up across tiles).
     terms: [
-      {label: 'Freight', value: 'USD 14.25 pmt', source: 'Chat · 16:15'},
-      {label: 'Laycan', value: '12–14 Jan 2027', source: 'Chat · 14:02'},
-      {label: 'Load', value: '10,000 mt pwwd SHEX UU', source: 'Email · 09:41'},
-      {label: 'NOR', value: '12 hrs turn time', source: 'Email · 09:41'},
-      {label: 'Demurrage', value: 'USD 11,500 pdpr', source: 'Chat · 16:15'},
+      {label: 'Laycan', value: '12–14', unit: 'Jan 2027', detail: '', source: 'Chat · 14:02'},
+      {label: 'Load rate', value: '10,000', unit: 'mt pwwd', detail: 'SHEX UU', source: 'Email · 09:41'},
+      {label: 'NOR', value: '12', unit: 'hrs', detail: 'Turn time', source: 'Email · 09:41'},
+      {label: 'Demurrage', value: '11,500', unit: 'USD pdpr', detail: '', source: 'Chat · 16:15'},
     ],
     caption1: 'Every offer and counter, with its source.',
     caption2: 'The broker makes the call.',

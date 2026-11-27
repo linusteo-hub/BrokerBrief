@@ -8,6 +8,7 @@ export const colors = {
   border: '#3a4a5e', // --bdr
   text: '#e6edf3', // --text
   muted: '#9aa4b0', // --muted
+  label: '#c3cfdc', // labels on glass: brighter than muted so they aren't missed
   amber: '#f0a500', // --amber (the one accent)
   amberDim: '#b07600', // --amber-dim
   glowAmber: '#3a2c0a',

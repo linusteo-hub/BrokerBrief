@@ -12,8 +12,10 @@ export const GlassCard: React.FC<{
   start?: number;
   strong?: boolean;
   highlight?: boolean;
+  sheen?: boolean; // premium finish: top-left light and a 1 px inner highlight
+  glow?: 'amber' | 'soft'; // amber underglow (default) or a plain soft shadow
   style?: React.CSSProperties;
-}> = ({children, frame = 999, start = -999, strong, highlight, style}) => {
+}> = ({children, frame = 999, start = -999, strong, highlight, sheen, glow = 'amber', style}) => {
   const p = progress(frame, start, DUR.slow);
   const sweep = interpolate(frame, [start + 4, start + 26], [-0.4, 1.2], {
     extrapolateLeft: 'clamp',
@@ -28,13 +30,29 @@ export const GlassCard: React.FC<{
         background: strong ? glass.fillStrong : glass.fill,
         backdropFilter: glass.blur,
         border: `1px solid ${highlight ? 'rgba(240,165,0,0.45)' : glass.border}`,
-        boxShadow: glass.underglow,
+        boxShadow: [
+          glow === 'amber' ? glass.underglow : '0 18px 44px rgba(0,0,0,0.42)',
+          sheen ? 'inset 0 1px 0 rgba(255,255,255,0.14)' : '',
+        ]
+          .filter(Boolean)
+          .join(', '),
         opacity: p,
         transform: `translateY(${(1 - p) * 36}px)`,
         overflow: 'hidden',
         ...style,
       }}
     >
+      {sheen && (
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            pointerEvents: 'none',
+            background:
+              'linear-gradient(140deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.02) 32%, transparent 55%)',
+          }}
+        />
+      )}
       {sweepVisible && (
         <div
           style={{
@@ -112,3 +130,61 @@ export const StatusPill: React.FC<{text: string; tone?: 'amber' | 'red'}> = ({te
     {text}
   </div>
 );
+
+/**
+ * Negotiation stage as a segmented bar: filled segments up to the current
+ * stage, the current one in amber, plus one readable label
+ * (e.g. "Counter · stage 4 of 6"). Replaces six tiny stage labels.
+ */
+export const SegmentedStage: React.FC<{
+  stages: string[];
+  current: number; // index into stages
+  fill: number; // 0–1 animation progress
+  compact?: boolean;
+}> = ({stages, current, fill, compact}) => {
+  const reached = fill * (current + 1);
+  return (
+    <div style={{display: 'flex', alignItems: 'center', gap: compact ? 18 : 22}}>
+      <div style={{display: 'flex', gap: 6, flex: 1}}>
+        {stages.map((s, i) => {
+          const on = Math.max(0, Math.min(1, reached - i));
+          const isCurrent = i === current;
+          return (
+            <div
+              key={s}
+              style={{
+                flex: 1,
+                height: compact ? 8 : 10,
+                borderRadius: 5,
+                background: 'rgba(230,237,243,0.12)',
+                overflow: 'hidden',
+              }}
+            >
+              <div
+                style={{
+                  width: `${on * 100}%`,
+                  height: '100%',
+                  background: isCurrent ? colors.amber : colors.blue,
+                  boxShadow: isCurrent && on > 0.9 ? `0 0 12px ${colors.amber}` : 'none',
+                }}
+              />
+            </div>
+          );
+        })}
+      </div>
+      <div
+        style={{
+          fontFamily: fonts.body,
+          fontWeight: 500,
+          fontSize: compact ? 24 : 26,
+          color: colors.label,
+          whiteSpace: 'nowrap',
+          fontFeatureSettings: '"tnum"',
+        }}
+      >
+        <span style={{color: colors.text, fontWeight: 600}}>{stages[current]}</span>
+        {compact ? ` · ${current + 1}/${stages.length}` : ` · stage ${current + 1} of ${stages.length}`}
+      </div>
+    </div>
+  );
+};

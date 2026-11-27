@@ -1,9 +1,10 @@
-import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Html5Audio as Audio, Sequence, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import {copy} from '../copy';
 import {glass, video} from '../theme';
 import {DUR, ease, progress} from '../components/anim';
 import {ChatBubble, NotificationBanner} from '../components/Messages';
 import {Headline} from '../components/Text';
+import {SOUND_ON, dingRate, sfx, volume} from '../sound';
 
 // Scene 1: the question sits in the middle while the phone is spammed.
 // Notification banners stack from the top (newest on top, older ones pushed
@@ -39,8 +40,22 @@ export const Hook: React.FC<{frameOverride?: number}> = ({frameOverride}) => {
   const f = frameOverride ?? current;
   const {notifications, bursts} = copy.hook;
 
+  // One ding per notification that lands during the scene, getting louder.
+  const landing = notifications.filter((n) => n.at >= 0);
+
   return (
     <AbsoluteFill>
+      {SOUND_ON &&
+        frameOverride === undefined &&
+        landing.map((n, i) => (
+          <Sequence key={`ding${i}`} from={n.at} durationInFrames={24}>
+            <Audio
+              src={staticFile(sfx.ding)}
+              playbackRate={dingRate(i)}
+              volume={volume.dingFirst + ((volume.dingLast - volume.dingFirst) * i) / Math.max(1, landing.length - 1)}
+            />
+          </Sequence>
+        ))}
       {/* Notification stack */}
       {notifications.map((n, i) => {
         const landed = progress(f, n.at, DUR.base);

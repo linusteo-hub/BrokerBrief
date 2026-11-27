@@ -1,10 +1,11 @@
-import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Html5Audio as Audio, Sequence, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import {copy} from '../copy';
 import {colors, fonts, glass, video} from '../theme';
 import {DUR, blurInOut, progress} from '../components/anim';
 import {Chip, GlassCard} from '../components/Glass';
 import {ChatBubble, EmailCard, MemoryCloud} from '../components/Messages';
 import {Eyebrow, Headline} from '../components/Text';
+import {SOUND_ON, sfx, volume} from '../sound';
 
 // Scene 2: chats, emails and memory scramble around; conflicting versions of
 // the same term crash into each other.
@@ -31,6 +32,12 @@ export const Problem: React.FC = () => {
 
   return (
     <AbsoluteFill>
+      {SOUND_ON &&
+        CLASH_AT.map((at) => (
+          <Sequence key={`buzz${at}`} from={at} durationInFrames={16}>
+            <Audio src={staticFile(sfx.buzzer)} volume={volume.buzzer} />
+          </Sequence>
+        ))}
       {/* Scrambling fragments */}
       {[...problem.scramble, ...problem.scramble].map((m, i) => {
         const w = estWidth(m.kind, m.text);
