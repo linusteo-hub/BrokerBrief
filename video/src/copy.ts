@@ -84,17 +84,8 @@ export const copy = {
   },
   how: {
     eyebrow: "What we're building",
-    frame: 'Your servers',
-    app: {
-      name: 'BrokerBrief',
-      tabs: ['My fixes', 'Desk memory'],
-      activeTab: 1,
-      private: 'Runs privately',
-      title: 'Desk memory',
-      span: 'Your desk · last 24 months',
-      concept: 'Concept · fictional data',
-    },
-    // Timeline: 24 months, Dec 2024 – Nov 2026 (index 0 = Dec 2024).
+    concept: 'Concept · fictional data',
+    // Desk memory timeline: 24 months, Dec 2024 – Nov 2026 (index 0 = Dec 2024).
     months: 24,
     years: [{label: '2025', at: 1}, {label: '2026', at: 13}], // month index of each label
     legend: [
@@ -103,23 +94,24 @@ export const copy = {
       {dot: 'muted', text: 'Lost to another ship'},
     ],
     markedNote: 'Outcomes marked by broker',
-    // The live negotiation that triggers the match.
+    // The live negotiation.
     live: {
-      label: 'Now · Owners’ counter',
-      vessel: 'MV Kestrel Dawn',
-      detail: '58,000 mt bauxite · Weipa → Qingdao',
+      label: 'Now · Owners’ counter · Weipa → Qingdao',
       value: '14.25',
       unit: 'USD pmt',
     },
     similarLabel: 'Similar past fixes · Weipa → China',
-    // The four precedents. `month` is the timeline index (0 = Dec 2024), so the
-    // highlighted dot sits in the right place before it lifts into its tile.
+    // The four precedents. `month` places each on the timeline; `trail` is the
+    // negotiation the number rolls through before landing on `final`.
     precedents: [
-      {month: 9, when: 'Sep 2025', size: '56,500 mt', trail: ['14.70', '14.30'], final: '14.35', outcome: 'green', result: 'Fixed', source: 'Recap · 22 Sep 2025'},
-      {month: 11, when: 'Nov 2025', size: '58,000 mt', trail: ['14.50', '14.05'], final: '14.20', outcome: 'green', result: 'Fixed', source: 'Recap · 14 Nov 2025'},
-      {month: 15, when: 'Mar 2026', size: '55,000 mt', trail: ['14.40', '13.95'], final: '14.10', outcome: 'red', result: 'Failed on subs', source: 'Marked by broker'},
-      {month: 19, when: 'Jul 2026', size: '57,000 mt', trail: ['14.90', '14.40'], final: '14.55', outcome: 'muted', result: 'Lost to another ship', source: 'Marked by broker'},
+      {month: 9, when: 'Sep 2025', trail: [14.7, 14.3], final: 14.35, outcome: 'green', result: 'Fixed'},
+      {month: 11, when: 'Nov 2025', trail: [14.5, 14.05], final: 14.2, outcome: 'green', result: 'Fixed'},
+      {month: 15, when: 'Mar 2026', trail: [14.4, 13.95], final: 14.1, outcome: 'red', result: 'Failed on subs'},
+      {month: 19, when: 'Jul 2026', trail: [14.9, 14.4], final: 14.55, outcome: 'muted', result: 'Lost to another ship'},
     ],
+    // Price line the outcomes drop onto (USD pmt).
+    scale: {min: 13.95, max: 14.65, ticks: [14.0, 14.2, 14.4, 14.6]},
+    band: {from: 14.2, to: 14.35},
     summary: 'Your similar fixes closed at [14.20–14.35]',
     caption1: 'What worked last time, when it matters.',
     caption2: 'Learns only from your fixes. Never leaves your firm.',

@@ -1,51 +1,57 @@
-import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {copy} from '../copy';
-import {colors, fonts, glass, video} from '../theme';
-import {DUR, STAGGER, blurInOut, enter, progress} from '../components/anim';
-import {Chip, Dot, GlassCard} from '../components/Glass';
+import {colors, fonts, video} from '../theme';
+import {DUR, STAGGER, blurInOut, ease, enter, progress} from '../components/anim';
+import {Chip, Dot} from '../components/Glass';
 import {Accented, Eyebrow, Headline} from '../components/Text';
 
-// Scene 3: a concept screen inside a "Your servers" frame.
-// Phase 1 (desk memory): the desk's past fixes drop onto a 24-month timeline,
-//   coloured by the outcome the broker marked.
-// Phase 2 (the match): the live negotiation arrives; similar past fixes light up.
-// Phase 3 (precedents): those fixes lift into tiles showing how each went,
-//   with a one-line summary. Evidence, not advice: the broker makes the call.
+// Scene 3, told with motion and numbers rather than an app screen.
+// 1. Desk memory: past fixes land on a timeline as glowing dots, coloured by
+//    the outcome the broker marked.
+// 2. The match: the live counter appears; four similar past fixes light up.
+// 3. Numbers moving: each match becomes a row whose figure rolls through its
+//    negotiation; the outcomes drop onto a price line, the fixed range glows,
+//    and the live counter lands in it. Evidence, not advice.
 
 const BEAT = {
   eyebrow: 2,
-  frame: 6,
-  window: 12,
-  nav: 22,
-  header: 26,
-  legend: 32,
-  dots: 38, // first dot lands; the rest follow ~1 frame apart
-  live: 96, // live negotiation card slides in
-  match: 114, // similar fixes light up, the rest dim
-  lift: 150, // timeline clears, matched fixes lift into tiles
-  summary: 222,
+  legend: 16,
+  dots: 26, // first dot lands; the rest follow ~1 frame apart
+  live: 92, // live counter appears
+  match: 110, // similar fixes light up, the rest dim
+  lift: 150, // timeline clears; matches become rows
+  roll: 162, // row numbers start rolling
+  line: 232, // price line draws
+  drop: 244, // outcomes drop onto the line
+  band: 270, // fixed range glows
+  marker: 284, // live counter lands
+  summary: 298,
   caption1: 30,
   caption2: 172,
-  caption3: 284,
+  caption3: 306,
 };
 
-// Layout. Window coordinates are relative to the content area under the nav bar.
-const FRAME_TOP = 286;
-const WIN = {top: 314, left: 74, right: 74, bottom: video.safe};
-const NAV_H = 96;
-const PAD = 28;
-const CONTENT_W = 1080 - WIN.left - WIN.right - 2 * PAD; // 880
+const SIDE = video.safe;
+const W = 1080 - 2 * SIDE; // 960
 
-const TL = {baseline: 600, dot: 26, step: 32}; // timeline baseline (y) and dot size
-const LIVE = {top: 190, liftedTop: 0, height: 140};
-const TILE = {top: 214, h: 214, gap: 16};
-const TILE_W = (CONTENT_W - TILE.gap) / 2;
+// Timeline
+const TL = {baseline: 900, dot: 30, step: 36};
+// Live counter block
+const LIVE_TOP = 300;
+// Rows
+const ROWS = {top: 600, h: 78, dotX: 150, whenX: 190, numX: 380, resultX: 600};
+// Price line
+const LINE = {y: 1040, left: 120, right: 960};
 
 const tnum: React.CSSProperties = {fontFeatureSettings: '"tnum"'};
 const dotColour = (d: Dot) => (d === 'none' ? 'transparent' : colors[d]);
+const glow = (d: Dot, strength = 1) =>
+  d === 'none'
+    ? 'none'
+    : `0 0 ${10 * strength}px ${2 * strength}px ${colors[d]}, 0 0 ${28 * strength}px ${colors[d]}99`;
 
-// ---- Desk memory: deterministic set of past fixes -------------------------
-type PastFix = {month: number; outcome: Dot; precedent: number}; // precedent = index or -1
+// ---- Desk memory: a fixed set of past fixes (same every render) -----------
+type PastFix = {month: number; outcome: Dot; precedent: number};
 const pastFixes: PastFix[] = (() => {
   let seed = 7;
   const rand = () => {
@@ -66,31 +72,43 @@ const pastFixes: PastFix[] = (() => {
   return out;
 })();
 
-// Position of each dot: stacked upward within its month column.
+const colW = W / copy.how.months;
 const dotPos = (() => {
   const counts: Record<number, number> = {};
-  const colW = CONTENT_W / copy.how.months;
   return pastFixes.map((d) => {
     const k = counts[d.month] ?? 0;
     counts[d.month] = k + 1;
-    return {x: (d.month + 0.5) * colW, y: TL.baseline - TL.dot / 2 - 8 - k * TL.step};
+    return {x: SIDE + (d.month + 0.5) * colW, y: TL.baseline - TL.dot / 2 - 8 - k * TL.step};
   });
 })();
 
-const tileOrigin = (i: number) => ({
-  x: (i % 2) * (TILE_W + TILE.gap),
-  y: TILE.top + Math.floor(i / 2) * (TILE.h + TILE.gap),
-});
+const rowY = (i: number) => ROWS.top + i * ROWS.h + ROWS.h / 2; // centre line of row i
+const priceX = (v: number) => {
+  const {min, max} = copy.how.scale;
+  return LINE.left + ((v - min) / (max - min)) * (LINE.right - LINE.left);
+};
+
+// The figure a row shows at a given frame: rolls ask → counter → final.
+const rolling = (frame: number, start: number, path: number[]) => {
+  const seg = 18; // frames per step
+  const steps = path.length - 1;
+  const t = Math.max(0, frame - start);
+  const s = Math.min(steps - 1, Math.floor(t / seg));
+  const local = Math.min(1, (t - s * seg) / seg);
+  if (t >= steps * seg) return path[steps];
+  return path[s] + (path[s + 1] - path[s]) * ease(local);
+};
 
 export const HowItWorks: React.FC = () => {
   const f = useCurrentFrame();
   const {how} = copy;
-  const frameP = progress(f, BEAT.frame, DUR.slow);
+  const match = progress(f, BEAT.match, DUR.base);
+  const clear = progress(f, BEAT.lift, DUR.base);
 
   return (
     <AbsoluteFill>
       {/* Upper third: eyebrow, then three captions in turn */}
-      <div style={{position: 'absolute', top: video.safe, left: video.safe, right: video.safe, height: 210}}>
+      <div style={{position: 'absolute', top: SIDE, left: SIDE, right: SIDE, height: 210}}>
         <div style={enter(f, BEAT.eyebrow, {distance: 12})}>
           <Eyebrow text={how.eyebrow} color={colors.amber} />
         </div>
@@ -105,303 +123,288 @@ export const HowItWorks: React.FC = () => {
         ))}
       </div>
 
-      {/* "Your servers" frame */}
-      <div
-        style={{
-          position: 'absolute',
-          top: FRAME_TOP,
-          left: 44,
-          right: 44,
-          bottom: 40,
-          border: `2px dashed rgba(240,165,0,0.35)`,
-          borderRadius: 40,
-          opacity: frameP,
-        }}
-      >
-        <div style={{position: 'absolute', top: -15, left: 40, padding: '0 14px', background: colors.bg}}>
-          <Eyebrow text={how.frame} color={colors.amber} />
+      {/* Live counter */}
+      <div style={{position: 'absolute', top: LIVE_TOP, left: SIDE, right: SIDE, textAlign: 'center', ...enter(f, BEAT.live, {distance: 20})}}>
+        <Eyebrow text={how.live.label} color={colors.label} style={{opacity: 0.9, fontSize: 25}} />
+        <div style={{marginTop: 6, display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: 14}}>
+          <span style={{fontFamily: fonts.body, fontWeight: 600, fontSize: 120, lineHeight: 1, color: colors.amber, textShadow: '0 0 40px rgba(240,165,0,0.35)', ...tnum}}>
+            {how.live.value}
+          </span>
+          <span style={{fontFamily: fonts.body, fontWeight: 500, fontSize: 30, color: colors.label}}>{how.live.unit}</span>
         </div>
       </div>
 
-      {/* App window */}
-      <GlassCard
-        frame={f}
-        start={BEAT.window}
-        strong
-        style={{position: 'absolute', top: WIN.top, left: WIN.left, right: WIN.right, bottom: WIN.bottom}}
-      >
-        <NavBar frame={f} />
-        <div style={{position: 'absolute', top: NAV_H + PAD, left: PAD, right: PAD, bottom: 56}}>
-          <MemoryView frame={f} />
-          <LiveCard frame={f} />
-          <Precedents frame={f} />
-        </div>
-        <div style={{position: 'absolute', right: PAD, bottom: 16, ...enter(f, BEAT.nav + 10, {distance: 0})}}>
-          <Eyebrow text={how.app.concept} />
-        </div>
-      </GlassCard>
-    </AbsoluteFill>
-  );
-};
-
-const NavBar: React.FC<{frame: number}> = ({frame}) => {
-  const {app} = copy.how;
-  return (
-    <div
-      style={{
-        height: NAV_H,
-        display: 'flex',
-        alignItems: 'center',
-        gap: 14,
-        padding: `0 ${PAD}px`,
-        borderBottom: `1px solid ${glass.border}`,
-        ...enter(frame, BEAT.nav, {distance: 10}),
-      }}
-    >
-      <div
-        style={{
-          width: 50,
-          height: 50,
-          borderRadius: 14,
-          background: 'rgba(240,165,0,0.16)',
-          color: colors.amber,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontFamily: fonts.body,
-          fontWeight: 600,
-          fontSize: 28,
-        }}
-      >
-        B
-      </div>
-      <div style={{fontFamily: fonts.body, fontWeight: 600, fontSize: 28, color: colors.text, marginRight: 14}}>
-        {app.name}
-      </div>
-      {app.tabs.map((tab, i) => (
-        <div
-          key={tab}
-          style={{
-            padding: '10px 18px',
-            borderRadius: 14,
-            background: i === app.activeTab ? 'rgba(230,237,243,0.08)' : 'transparent',
-            fontFamily: fonts.body,
-            fontWeight: 500,
-            fontSize: 25,
-            color: i === app.activeTab ? colors.text : colors.label,
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {tab}
-        </div>
-      ))}
-      <Chip text={app.private} dot="green" size={24} style={{marginLeft: 'auto'}} />
-    </div>
-  );
-};
-
-// Phase 1–2: title, legend and the timeline of past fixes.
-const MemoryView: React.FC<{frame: number}> = ({frame}) => {
-  const {how} = copy;
-  const clear = progress(frame, BEAT.lift, DUR.base); // fades out as tiles take over
-  const match = progress(frame, BEAT.match, DUR.base);
-  const colW = CONTENT_W / how.months;
-  return (
-    <div style={{position: 'absolute', inset: 0, opacity: 1 - clear}}>
-      <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 60, ...enter(frame, BEAT.header)}}>
-        <div style={{fontFamily: fonts.body, fontWeight: 600, fontSize: 44, color: colors.text}}>{how.app.title}</div>
-        <Chip text={how.app.span} dot="none" size={23} />
-      </div>
-      <div style={{marginTop: 16, display: 'flex', gap: 12, ...enter(frame, BEAT.legend)}}>
-        {how.legend.map((l) => (
-          <Chip key={l.text} text={l.text} dot={l.dot as Dot} size={23} />
-        ))}
-      </div>
-      <div
-        style={{
-          marginTop: 10,
-          fontFamily: fonts.body,
-          fontWeight: 500,
-          fontSize: 23,
-          color: colors.label,
-          ...enter(frame, BEAT.legend + 6),
-        }}
-      >
-        {how.markedNote}
-      </div>
-
-      {/* Axis */}
-      <div style={{position: 'absolute', left: 0, right: 0, top: TL.baseline, height: 2, background: 'rgba(230,237,243,0.18)', ...enter(frame, BEAT.dots - 4, {distance: 0})}} />
-      {how.years.map((y) => (
-        <div
-          key={y.label}
-          style={{
-            position: 'absolute',
-            top: TL.baseline + 14,
-            left: y.at * colW,
-            fontFamily: fonts.body,
-            fontWeight: 500,
-            fontSize: 23,
-            color: colors.label,
-            borderLeft: `2px solid rgba(230,237,243,0.25)`,
-            paddingLeft: 8,
-            ...enter(frame, BEAT.dots - 4, {distance: 0}),
-          }}
-        >
-          {y.label}
-        </div>
-      ))}
-
-      {/* Dots */}
-      {pastFixes.map((d, i) => {
-        const drop = progress(frame, BEAT.dots + i * 1.1, DUR.base);
-        if (drop <= 0) return null;
-        const {x, y} = dotPos[i];
-        const isMatch = d.precedent >= 0;
-        // Matched dots fly into their tile (handled by Precedents), so hide them here at lift.
-        const dim = isMatch ? 1 : 1 - 0.75 * match;
-        return (
+      {/* 1–2. Desk memory timeline */}
+      <div style={{position: 'absolute', inset: 0, opacity: 1 - clear}}>
+        <div style={{position: 'absolute', left: SIDE, right: SIDE, top: TL.baseline, height: 2, background: 'rgba(230,237,243,0.2)', ...enter(f, BEAT.dots - 6, {distance: 0})}} />
+        {how.years.map((y) => (
           <div
-            key={i}
+            key={y.label}
             style={{
               position: 'absolute',
-              left: x - TL.dot / 2,
-              top: y - TL.dot / 2 - (1 - drop) * 40,
-              width: TL.dot,
-              height: TL.dot,
-              borderRadius: '50%',
-              background: dotColour(d.outcome),
-              opacity: drop * dim * (isMatch && frame >= BEAT.lift ? 0 : 1),
-              boxShadow: isMatch && match > 0 ? `0 0 0 ${4 * match}px ${colors.bg}, 0 0 0 ${8 * match}px ${colors.amber}` : 'none',
-              transform: `scale(${1 + 0.25 * (isMatch ? match : 0)})`,
+              top: TL.baseline + 12,
+              left: SIDE + y.at * colW,
+              paddingLeft: 8,
+              borderLeft: '2px solid rgba(230,237,243,0.3)',
+              fontFamily: fonts.body,
+              fontWeight: 500,
+              fontSize: 24,
+              color: colors.label,
+              ...enter(f, BEAT.dots - 6, {distance: 0}),
             }}
-          />
-        );
-      })}
-    </div>
-  );
-};
-
-// The live negotiation: arrives mid-timeline, then moves to the top.
-const LiveCard: React.FC<{frame: number}> = ({frame}) => {
-  const {live} = copy.how;
-  const up = progress(frame, BEAT.lift, DUR.slow);
-  const top = LIVE.top + (LIVE.liftedTop - LIVE.top) * up;
-  return (
-    <div style={{position: 'absolute', left: 0, right: 0, top}}>
-      <GlassCard
-        frame={frame}
-        start={BEAT.live}
-        sheen
-        highlight
-        style={{height: LIVE.height, padding: '20px 26px', background: 'rgba(240,165,0,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}
-      >
-        <div>
-          <Eyebrow text={live.label} color={colors.label} style={{opacity: 0.85, fontSize: 24}} />
-          <div style={{marginTop: 6, fontFamily: fonts.body, fontWeight: 600, fontSize: 38, color: colors.text}}>{live.vessel}</div>
-          <div style={{fontFamily: fonts.body, fontWeight: 500, fontSize: 24, color: colors.label, ...tnum}}>{live.detail}</div>
+          >
+            {y.label}
+          </div>
+        ))}
+        {pastFixes.map((d, i) => {
+          const drop = progress(f, BEAT.dots + i * 1.1, DUR.base);
+          if (drop <= 0) return null;
+          const {x, y} = dotPos[i];
+          const isMatch = d.precedent >= 0;
+          const dim = isMatch ? 1 : 1 - 0.8 * match;
+          return (
+            <div
+              key={i}
+              style={{
+                position: 'absolute',
+                left: x - TL.dot / 2,
+                top: y - TL.dot / 2 - (1 - drop) * 50,
+                width: TL.dot,
+                height: TL.dot,
+                borderRadius: '50%',
+                background: dotColour(d.outcome),
+                boxShadow: isMatch && match > 0
+                  ? `0 0 0 ${4 * match}px ${colors.bg}, 0 0 0 ${8 * match}px ${colors.amber}, ${glow(d.outcome, 1.3)}`
+                  : glow(d.outcome),
+                opacity: drop * dim,
+                transform: `scale(${1 + 0.3 * (isMatch ? match : 0)})`,
+              }}
+            />
+          );
+        })}
+        {/* Legend */}
+        <div style={{position: 'absolute', top: TL.baseline + 70, left: SIDE, right: SIDE, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, ...enter(f, BEAT.legend)}}>
+          <div style={{display: 'flex', gap: 12}}>
+            {how.legend.map((l) => (
+              <Chip key={l.text} text={l.text} dot={l.dot as Dot} size={24} />
+            ))}
+          </div>
+          <div style={{fontFamily: fonts.body, fontWeight: 500, fontSize: 24, color: colors.label}}>{how.markedNote}</div>
         </div>
-        <div style={{display: 'flex', alignItems: 'baseline', gap: 10}}>
-          <span style={{fontFamily: fonts.body, fontWeight: 600, fontSize: 64, lineHeight: 1, color: colors.amber, ...tnum}}>{live.value}</span>
-          <span style={{fontFamily: fonts.body, fontWeight: 500, fontSize: 24, color: colors.label}}>{live.unit}</span>
-        </div>
-      </GlassCard>
-    </div>
-  );
-};
-
-// Phase 3: matched fixes lift from the timeline into tiles, then the summary.
-const Precedents: React.FC<{frame: number}> = ({frame}) => {
-  const {how} = copy;
-  const labelP = progress(frame, BEAT.lift + 6, DUR.base);
-  return (
-    <>
-      <div style={{position: 'absolute', top: TILE.top - 44, left: 0, opacity: labelP}}>
-        <Eyebrow text={how.similarLabel} color={colors.label} style={{opacity: 0.85, fontSize: 24}} />
       </div>
 
+      {/* 3. Matches become rows with rolling numbers */}
+      <div style={{position: 'absolute', top: ROWS.top - 56, left: SIDE, right: SIDE, textAlign: 'center', opacity: progress(f, BEAT.lift + 6, DUR.base)}}>
+        <Eyebrow text={how.similarLabel} color={colors.label} style={{opacity: 0.9, fontSize: 24}} />
+      </div>
       {how.precedents.map((p, i) => {
-        const start = BEAT.lift + i * STAGGER * 2;
-        const fly = progress(frame, start, 16);
         const originIndex = pastFixes.findIndex((d) => d.precedent === i);
-        if (originIndex < 0) return null; // precedent month outside the 24-month timeline
+        if (originIndex < 0) return null; // precedent month outside the timeline
         const origin = dotPos[originIndex];
-        const tile = tileOrigin(i);
-        // The flying dot: from its timeline spot to the tile's outcome dot.
-        const target = {x: tile.x + 34, y: tile.y + 34};
-        const showDot = frame >= BEAT.lift && fly < 1;
-        const dimmed = p.outcome !== 'green';
+        const start = BEAT.lift + i * STAGGER * 2;
+        const fly = progress(f, start, 18);
+        const rowP = progress(f, start + 8, DUR.base);
+        const rollStart = BEAT.roll + i * STAGGER * 3;
+        const value = rolling(f, rollStart, [...p.trail, p.final]);
+        const settled = f >= rollStart + 18 * p.trail.length;
+        const fixed = p.outcome === 'green';
+        const outcomeP = progress(f, rollStart + 18 * p.trail.length, DUR.fast);
+        // The row dot drops onto the price line later.
+        const drop = progress(f, BEAT.drop + i * STAGGER * 2, 20);
+        const rowDot = {x: SIDE + ROWS.dotX, y: rowY(i)};
+        const from = f < BEAT.drop ? origin : rowDot;
+        const to = f < BEAT.drop ? rowDot : {x: priceX(p.final), y: LINE.y};
+        let dx: number;
+        let dy: number;
+        if (f < BEAT.drop) {
+          dx = from.x + (to.x - from.x) * fly;
+          dy = from.y + (to.y - from.y) * fly;
+        } else {
+          // Down the empty dot column first, then along the line: never crosses row text.
+          const down = Math.min(1, drop / 0.5);
+          const across = Math.max(0, (drop - 0.5) / 0.5);
+          dx = from.x + (to.x - from.x) * across;
+          dy = from.y + (to.y - from.y) * down;
+        }
+        if (f < BEAT.lift) return null;
         return (
           <div key={i}>
-            {showDot && (
+            <div
+              style={{
+                position: 'absolute',
+                left: dx - 13,
+                top: dy - 13,
+                width: 26,
+                height: 26,
+                borderRadius: '50%',
+                background: dotColour(p.outcome as Dot),
+                boxShadow: glow(p.outcome as Dot, 1.2),
+                zIndex: 5,
+              }}
+            />
+            <div
+              style={{
+                position: 'absolute',
+                top: rowY(i) - ROWS.h / 2,
+                left: 0,
+                right: 0,
+                height: ROWS.h,
+                opacity: rowP * (1 - progress(f, BEAT.drop - 6, DUR.base) * 0.55), // dim before dots drop through
+              }}
+            >
+              <div style={{position: 'absolute', left: SIDE + ROWS.whenX, top: 20, fontFamily: fonts.body, fontWeight: 500, fontSize: 28, color: colors.label}}>
+                {p.when}
+              </div>
               <div
                 style={{
                   position: 'absolute',
-                  left: origin.x + (target.x - origin.x) * fly - TL.dot / 2,
-                  top: origin.y + (target.y - origin.y) * fly - TL.dot / 2,
-                  width: TL.dot,
-                  height: TL.dot,
-                  borderRadius: '50%',
-                  background: dotColour(p.outcome as Dot),
-                  boxShadow: `0 0 0 4px ${colors.bg}, 0 0 0 8px ${colors.amber}`,
-                  transform: `scale(${1.25 - 0.4 * fly})`,
-                  zIndex: 10,
+                  left: SIDE + ROWS.numX,
+                  top: 4,
+                  fontFamily: fonts.body,
+                  fontWeight: 600,
+                  fontSize: 56,
+                  lineHeight: 1,
+                  color: settled ? (fixed ? colors.text : colors.label) : colors.text,
+                  ...tnum,
                 }}
-              />
-            )}
-            <div style={{position: 'absolute', left: tile.x, top: tile.y, width: TILE_W, height: TILE.h}}>
-              <GlassCard
-                frame={frame}
-                start={start + 8}
-                sheen
-                glow="soft"
-                style={{height: '100%', padding: '20px 24px', display: 'flex', flexDirection: 'column'}}
               >
-                <Eyebrow text={`${p.when} · ${p.size}`} color={colors.label} style={{opacity: 0.85, fontSize: 24, marginLeft: 30}} />
-                <div style={{marginTop: 12, display: 'flex', alignItems: 'baseline', gap: 10, ...tnum}}>
-                  {dimmed ? (
-                    // Not fixed: the whole trail stays small, so only real fixed rates stand out.
-                    <span style={{fontFamily: fonts.body, fontWeight: 500, fontSize: 30, lineHeight: '52px', color: colors.label}}>
-                      {[...p.trail, p.final].join(' → ')}
-                    </span>
-                  ) : (
-                    <>
-                      <span style={{fontFamily: fonts.body, fontWeight: 500, fontSize: 25, color: colors.label}}>{p.trail.join(' → ')} →</span>
-                      <span style={{fontFamily: fonts.body, fontWeight: 600, fontSize: 50, lineHeight: 1.05, color: colors.text}}>{p.final}</span>
-                    </>
-                  )}
-                </div>
-                <div style={{marginTop: 'auto'}}>
-                  <Chip text={p.result} dot={p.outcome as Dot} size={23} />
-                  <div style={{marginTop: 8, fontFamily: fonts.body, fontWeight: 500, fontSize: 22, color: colors.label, ...tnum}}>{p.source}</div>
-                </div>
-              </GlassCard>
-              {/* Outcome dot in the tile corner, where the flying dot lands */}
+                {value.toFixed(2)}
+              </div>
               <div
                 style={{
                   position: 'absolute',
-                  left: 34 - 11,
-                  top: 34 - 11,
-                  width: 22,
-                  height: 22,
-                  borderRadius: '50%',
-                  background: dotColour(p.outcome as Dot),
-                  opacity: interpolate(fly, [0.85, 1], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}),
+                  left: SIDE + ROWS.resultX,
+                  top: 20,
+                  fontFamily: fonts.body,
+                  fontWeight: 600,
+                  fontSize: 28,
+                  color: dotColour(p.outcome as Dot),
+                  opacity: outcomeP,
                 }}
-              />
+              >
+                {p.result}
+              </div>
             </div>
           </div>
         );
       })}
 
+      {/* Price line */}
+      <PriceLine frame={f} />
+
+      {/* Concept note */}
+      <div style={{position: 'absolute', right: SIDE, bottom: SIDE, ...enter(f, BEAT.legend, {distance: 0})}}>
+        <Eyebrow text={how.concept} />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const PriceLine: React.FC<{frame: number}> = ({frame}) => {
+  const {how} = copy;
+  const draw = progress(frame, BEAT.line, DUR.slow);
+  if (draw <= 0) return null;
+  const band = progress(frame, BEAT.band, DUR.slow);
+  const showBand = band > 0.01;
+  const marker = progress(frame, BEAT.marker, DUR.base);
+  const live = Number(how.live.value);
+  return (
+    <>
+      {/* Fixed range band */}
+      {showBand && <div
+        style={{
+          position: 'absolute',
+          left: priceX(how.band.from),
+          width: (priceX(how.band.to) - priceX(how.band.from)) * band,
+          top: LINE.y - 26,
+          height: 52,
+          borderRadius: 12,
+          background: 'rgba(240,165,0,0.22)',
+          boxShadow: '0 0 30px rgba(240,165,0,0.35)',
+          border: '1px solid rgba(240,165,0,0.6)',
+        }}
+      />}
+      {/* Axis */}
+      <div
+        style={{
+          position: 'absolute',
+          left: LINE.left,
+          top: LINE.y - 1,
+          width: (LINE.right - LINE.left) * draw,
+          height: 2,
+          background: 'rgba(230,237,243,0.35)',
+        }}
+      />
+      {how.scale.ticks.map((t) => (
+        <div
+          key={t}
+          style={{
+            position: 'absolute',
+            left: priceX(t) - 40,
+            width: 80,
+            top: LINE.y + 34,
+            textAlign: 'center',
+            fontFamily: fonts.body,
+            fontWeight: 500,
+            fontSize: 24,
+            color: colors.label,
+            opacity: draw,
+            ...tnum,
+          }}
+        >
+          {t.toFixed(2)}
+        </div>
+      ))}
+      {/* Live counter marker */}
+      <div
+        style={{
+          position: 'absolute',
+          left: priceX(live) - 2,
+          top: LINE.y - 70 - (1 - marker) * 60,
+          width: 4,
+          height: 96,
+          borderRadius: 2,
+          background: colors.amber,
+          boxShadow: '0 0 16px rgba(240,165,0,0.8)',
+          opacity: marker,
+        }}
+      />
+      <div
+        style={{
+          position: 'absolute',
+          left: priceX(live) - 60,
+          width: 120,
+          top: LINE.y - 116 - (1 - marker) * 60,
+          textAlign: 'center',
+          fontFamily: fonts.body,
+          fontWeight: 600,
+          fontSize: 30,
+          color: colors.amber,
+          opacity: marker,
+          ...tnum,
+        }}
+      >
+        {how.live.value}
+      </div>
       {/* Summary */}
-      <div style={{position: 'absolute', left: 0, right: 0, top: TILE.top + 2 * TILE.h + 2 * TILE.gap}}>
-        <GlassCard frame={frame} start={BEAT.summary} sheen highlight style={{padding: '18px 26px', background: 'rgba(240,165,0,0.08)'}}>
-          <div style={{fontFamily: fonts.body, fontWeight: 600, fontSize: 34, color: colors.text, ...tnum}}>
-            <Accented text={how.summary} />
-          </div>
-        </GlassCard>
+      <div
+        style={{
+          position: 'absolute',
+          top: LINE.y + 96,
+          left: SIDE,
+          right: SIDE,
+          textAlign: 'center',
+          fontFamily: fonts.body,
+          fontWeight: 600,
+          fontSize: 40,
+          color: colors.text,
+          ...tnum,
+          ...enter(frame, BEAT.summary),
+        }}
+      >
+        <Accented text={how.summary} />
       </div>
     </>
   );
 };
+

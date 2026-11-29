@@ -11,7 +11,7 @@ import {renderStill, selectComposition} from '@remotion/renderer';
 const shots = [
   ['01-hook', 112],
   ['02-problem', 307],
-  ['03-desk-memory', 464],
+  ['03-desk-memory', 449],
   ['04-past-fixes', 659],
   ['05-runs-privately', 736],
   ['06-never-leave-your-firm', 801],

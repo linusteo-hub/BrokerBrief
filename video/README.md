@@ -32,7 +32,7 @@ All on-screen text is in **`src/copy.ts`**. Edit the string, save, and Studio up
 - Words in `[square brackets]` are drawn in amber, e.g. `'Runs privately on [your own servers.]'`.
 - Scene 1 notifications: `copy.hook.notifications`; `at` is the frame each one lands (negative = already on screen at frame 0). Bubbles that burst from the question: `copy.hook.bursts`.
 - Scene 2: `copy.problem.scramble` (fragments that fly around) and `copy.problem.clashes` (pairs of conflicting terms).
-- Scene 3 concept screen (desk memory → match → past fixes): `copy.how.legend`, `markedNote` and `years` (timeline labels; `at` is the month index, 0 = Dec 2024), `copy.how.live` (the current counter), `similarLabel`, `copy.how.precedents` (the four similar past fixes: counter trail, final level, outcome and source; `month` places each on the timeline), `copy.how.summary`, and the three captions. The background dots on the timeline are generated in `HowItWorks.tsx` (`pastFixes`), so they stay the same every render.
+- Scene 3 (desk memory → match → numbers): `copy.how.legend`, `markedNote` and `years` (timeline labels; `at` is the month index, 0 = Dec 2024); `copy.how.live` (the current counter); `similarLabel`; `copy.how.precedents` (four similar past fixes: `trail` is what the number rolls through before landing on `final`, `month` places the dot on the timeline, `outcome` sets its colour); `scale` and `band` (the price line and the glowing fixed range); `summary`; three captions. The background dots are generated in `HowItWorks.tsx` (`pastFixes`), so they are the same every render.
 - Line breaks are automatic (balanced wrapping). Keep each statement to about 8 words. Longer text will wrap onto more lines, and at some point it will push against the scene's edges. Re-check with `npm run frames` after any wording change.
 
 ## Change the timings
@@ -43,7 +43,7 @@ Beats inside a scene (when a caption swaps, when rows start typing) are constant
 
 - `src/scenes/Hook.tsx`: `BURST_START`, `BURST_GAP` (how fast bubbles burst out).
 - `src/scenes/Problem.tsx`: `CAPTION_SWAP`, `CLASH_AT` (frame each pair collides).
-- `src/scenes/HowItWorks.tsx`: the `BEAT` object (dots landing, live counter, match, lift into tiles, summary, captions).
+- `src/scenes/HowItWorks.tsx`: the `BEAT` object (dots landing, live counter, match, rows and rolling numbers, price line, band, marker, summary, captions).
 - `src/scenes/Positioning.tsx`: `SWAP` (half the scene by default).
 - `src/Cover.tsx`: `COVER_FRAME`, which frame of the hook the thumbnail uses.
 
@@ -83,5 +83,5 @@ src/
 ## Before posting
 
 - Remotion's licence is free for individuals and companies of up to three people. Check the current terms on remotion.dev if the team grows.
-- "MV Kestrel Dawn" and the company names in scene 3 (Corvane Minerals, Tessaly Bulk, Harrowfield Grain, Ostrava Maritime, Eastmere Trading, Kestrel Carriers) are invented but not checked against real registers. Search them before posting.
-- Scene 3 is a concept screen. It carries "What we're building" and "Concept · fictional data" so it doesn't read as a shipped product; keep both if you edit it.
+- "MV Kestrel Dawn" (scenes 1–2) is invented but not checked against real ship registers. Search it before posting.
+- Scene 3 is a concept illustration. It carries "What we're building" and "Concept · fictional data" so it doesn't read as a shipped product; keep both if you edit it.
