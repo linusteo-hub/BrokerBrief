@@ -88,66 +88,42 @@ export const copy = {
     app: {
       name: 'BrokerBrief',
       tabs: ['My fixes', 'Desk memory'],
-      ai: 'Runs privately',
-      title: 'My fixes',
-      live: '3 live',
+      activeTab: 1,
+      private: 'Runs privately',
+      title: 'Desk memory',
+      span: 'Your desk · last 24 months',
       concept: 'Concept · fictional data',
     },
-    // Messages that drop in and become the fix cards (one per fix, same order).
-    incoming: [
-      {from: 'Owners’ desk', text: 'Counter 14.25 pmt, reply by 12:30'},
-      {from: 'Owners’ desk', text: 'Firm offer on wheat, expires 14:00'},
-      {from: 'Charterers', text: 'Coal: 2 subjects still open'},
+    // Timeline: 24 months, Dec 2024 – Nov 2026 (index 0 = Dec 2024).
+    months: 24,
+    years: [{label: '2025', at: 1}, {label: '2026', at: 13}], // month index of each label
+    legend: [
+      {dot: 'green', text: 'Fixed'},
+      {dot: 'red', text: 'Failed on subs'},
+      {dot: 'muted', text: 'Lost to another ship'},
     ],
-    stages: ['Mandate', 'Market', 'Offer', 'Counter', 'Subjects', 'Fixed'],
-    fixes: [
-      {
-        cargo: '58,000 mt bauxite',
-        parties: 'Corvane Minerals ↔ Tessaly Bulk',
-        route: 'Port Hedland → Qingdao · 12–14 Jan',
-        stage: 3,
-        status: 'Countering',
-        next: 'Reply due 12:30 SGT',
-      },
-      {
-        cargo: '42,000 mt wheat',
-        parties: 'Harrowfield Grain ↔ Ostrava Maritime',
-        route: 'Santos → Qingdao · 18–21 Jan',
-        stage: 2,
-        status: 'Firm offer',
-        next: 'Offer expires 14:00 SGT',
-      },
-      {
-        cargo: '65,000 mt coal',
-        parties: 'Eastmere Trading ↔ Kestrel Carriers',
-        route: 'Newcastle → Kaohsiung · 5–8 Feb',
-        stage: 4,
-        status: 'Subjects',
-        next: '2 subjects still open',
-      },
+    markedNote: 'Outcomes marked by broker',
+    // The live negotiation that triggers the match.
+    live: {
+      label: 'Now · Owners’ counter',
+      vessel: 'MV Kestrel Dawn',
+      detail: '58,000 mt bauxite · Weipa → Qingdao',
+      value: '14.25',
+      unit: 'USD pmt',
+    },
+    similarLabel: 'Similar past fixes · Weipa → China',
+    // The four precedents. `month` is the timeline index (0 = Dec 2024), so the
+    // highlighted dot sits in the right place before it lifts into its tile.
+    precedents: [
+      {month: 9, when: 'Sep 2025', size: '56,500 mt', trail: ['14.70', '14.30'], final: '14.35', outcome: 'green', result: 'Fixed', source: 'Recap · 22 Sep 2025'},
+      {month: 11, when: 'Nov 2025', size: '58,000 mt', trail: ['14.50', '14.05'], final: '14.20', outcome: 'green', result: 'Fixed', source: 'Recap · 14 Nov 2025'},
+      {month: 15, when: 'Mar 2026', size: '55,000 mt', trail: ['14.40', '13.95'], final: '14.10', outcome: 'red', result: 'Failed on subs', source: 'Marked by broker'},
+      {month: 19, when: 'Jul 2026', size: '57,000 mt', trail: ['14.90', '14.40'], final: '14.55', outcome: 'muted', result: 'Lost to another ship', source: 'Marked by broker'},
     ],
-    // Detail panel for the first fix.
-    vessel: 'MV Kestrel Dawn',
-    countersLabel: 'Freight · counters',
-    counters: [
-      {who: 'Owners', value: '14.50'},
-      {who: 'Charterers', value: '14.10'},
-      {who: 'Owners', value: '14.25'},
-    ],
-    // Freight tile: the counter trail above, latest figure in amber.
-    freightUnit: 'USD pmt',
-    freightSource: 'Chat · 16:15',
-    // Term tiles: `value` is the big figure, `unit` sits beside it, `detail`
-    // is one short line under it (empty string keeps the row height so figures
-    // line up across tiles).
-    terms: [
-      {label: 'Laycan', value: '12–14', unit: 'Jan 2027', detail: '', source: 'Chat · 14:02'},
-      {label: 'Load rate', value: '10,000', unit: 'mt pwwd', detail: 'SHEX UU', source: 'Email · 09:41'},
-      {label: 'NOR', value: '12', unit: 'hrs', detail: 'Turn time', source: 'Email · 09:41'},
-      {label: 'Demurrage', value: '11,500', unit: 'USD pdpr', detail: '', source: 'Chat · 16:15'},
-    ],
-    caption1: 'Every offer and counter, with its source.',
-    caption2: 'The broker makes the call.',
+    summary: 'Your similar fixes closed at [14.20–14.35]',
+    caption1: 'What worked last time, when it matters.',
+    caption2: 'Learns only from your fixes. Never leaves your firm.',
+    caption3: 'The broker makes the call.',
   },
   positioning: {
     line1: 'Runs privately on [your own servers.]',

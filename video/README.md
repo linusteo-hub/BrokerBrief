@@ -32,7 +32,7 @@ All on-screen text is in **`src/copy.ts`**. Edit the string, save, and Studio up
 - Words in `[square brackets]` are drawn in amber, e.g. `'Runs privately on [your own servers.]'`.
 - Scene 1 notifications: `copy.hook.notifications`; `at` is the frame each one lands (negative = already on screen at frame 0). Bubbles that burst from the question: `copy.hook.bursts`.
 - Scene 2: `copy.problem.scramble` (fragments that fly around) and `copy.problem.clashes` (pairs of conflicting terms).
-- Scene 3 concept screen: `copy.how.fixes`, `copy.how.counters`, `copy.how.terms` (each term's `source` is shown as a chip).
+- Scene 3 concept screen (desk memory → match → past fixes): `copy.how.legend`, `markedNote` and `years` (timeline labels; `at` is the month index, 0 = Dec 2024), `copy.how.live` (the current counter), `similarLabel`, `copy.how.precedents` (the four similar past fixes: counter trail, final level, outcome and source; `month` places each on the timeline), `copy.how.summary`, and the three captions. The background dots on the timeline are generated in `HowItWorks.tsx` (`pastFixes`), so they stay the same every render.
 - Line breaks are automatic (balanced wrapping). Keep each statement to about 8 words. Longer text will wrap onto more lines, and at some point it will push against the scene's edges. Re-check with `npm run frames` after any wording change.
 
 ## Change the timings
@@ -43,7 +43,7 @@ Beats inside a scene (when a caption swaps, when rows start typing) are constant
 
 - `src/scenes/Hook.tsx`: `BURST_START`, `BURST_GAP` (how fast bubbles burst out).
 - `src/scenes/Problem.tsx`: `CAPTION_SWAP`, `CLASH_AT` (frame each pair collides).
-- `src/scenes/HowItWorks.tsx`: the `BEAT` object (window, cards, stages, detail view, captions).
+- `src/scenes/HowItWorks.tsx`: the `BEAT` object (dots landing, live counter, match, lift into tiles, summary, captions).
 - `src/scenes/Positioning.tsx`: `SWAP` (half the scene by default).
 - `src/Cover.tsx`: `COVER_FRAME`, which frame of the hook the thumbnail uses.
 
@@ -65,7 +65,7 @@ Colours, glass settings, fonts, type sizes and the 60 px safe margin are in **`s
 
 Sizes are scaled for a phone: the canvas is 1080 px wide but shows at about a third of that, so a web-UI size of 11–13 px becomes 24–28 px here.
 
-Shared pieces in `src/components/`: `Glass.tsx` (frosted card with the top-edge light sweep, status chips with coloured dots: blue ok, red conflict, green live, amber current), `Messages.tsx` (generic notification banner, chat bubble, email card, memory cloud), `Background.tsx` (glow drift and radial grid), `Statement.tsx` (places big lines slightly above centre).
+Shared pieces in `src/components/`: `Glass.tsx` (frosted card with the top-edge light sweep, status chips with coloured dots: blue ok/source, red conflict or failed, green live or fixed, grey lost), `Messages.tsx` (generic notification banner, chat bubble, email card, memory cloud), `Background.tsx` (glow drift and radial grid), `Statement.tsx` (places big lines slightly above centre).
 
 ## Structure
 

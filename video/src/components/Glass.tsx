@@ -71,7 +71,7 @@ export const GlassCard: React.FC<{
   );
 };
 
-export type Dot = 'blue' | 'red' | 'green' | 'amber' | 'none';
+export type Dot = 'blue' | 'red' | 'green' | 'amber' | 'muted' | 'none';
 
 /** Pill chip with a coloured status dot. Sentence case; use " · " as separator. */
 export const Chip: React.FC<{text: string; dot?: Dot; style?: React.CSSProperties; size?: number}> = ({
@@ -112,79 +112,3 @@ export const Chip: React.FC<{text: string; dot?: Dot; style?: React.CSSPropertie
     {text}
   </div>
 );
-
-/** Status pill (amber fill) as on the reference fixes list. */
-export const StatusPill: React.FC<{text: string; tone?: 'amber' | 'red'}> = ({text, tone = 'amber'}) => (
-  <div
-    style={{
-      padding: '8px 20px',
-      borderRadius: radius.chip,
-      background: tone === 'amber' ? 'rgba(240,165,0,0.16)' : 'rgba(255,107,107,0.16)',
-      color: tone === 'amber' ? colors.amber : colors.red,
-      fontFamily: fonts.body,
-      fontWeight: 500,
-      fontSize: 26,
-      whiteSpace: 'nowrap',
-    }}
-  >
-    {text}
-  </div>
-);
-
-/**
- * Negotiation stage as a segmented bar: filled segments up to the current
- * stage, the current one in amber, plus one readable label
- * (e.g. "Counter · stage 4 of 6"). Replaces six tiny stage labels.
- */
-export const SegmentedStage: React.FC<{
-  stages: string[];
-  current: number; // index into stages
-  fill: number; // 0–1 animation progress
-  compact?: boolean;
-}> = ({stages, current, fill, compact}) => {
-  const reached = fill * (current + 1);
-  return (
-    <div style={{display: 'flex', alignItems: 'center', gap: compact ? 18 : 22}}>
-      <div style={{display: 'flex', gap: 6, flex: 1}}>
-        {stages.map((s, i) => {
-          const on = Math.max(0, Math.min(1, reached - i));
-          const isCurrent = i === current;
-          return (
-            <div
-              key={s}
-              style={{
-                flex: 1,
-                height: compact ? 8 : 10,
-                borderRadius: 5,
-                background: 'rgba(230,237,243,0.12)',
-                overflow: 'hidden',
-              }}
-            >
-              <div
-                style={{
-                  width: `${on * 100}%`,
-                  height: '100%',
-                  background: isCurrent ? colors.amber : colors.blue,
-                  boxShadow: isCurrent && on > 0.9 ? `0 0 12px ${colors.amber}` : 'none',
-                }}
-              />
-            </div>
-          );
-        })}
-      </div>
-      <div
-        style={{
-          fontFamily: fonts.body,
-          fontWeight: 500,
-          fontSize: compact ? 24 : 26,
-          color: colors.label,
-          whiteSpace: 'nowrap',
-          fontFeatureSettings: '"tnum"',
-        }}
-      >
-        <span style={{color: colors.text, fontWeight: 600}}>{stages[current]}</span>
-        {compact ? ` · ${current + 1}/${stages.length}` : ` · stage ${current + 1} of ${stages.length}`}
-      </div>
-    </div>
-  );
-};
