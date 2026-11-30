@@ -254,6 +254,32 @@ export const HowItWorks: React.FC = () => {
       >
         {how.live.value.toFixed(2)}
       </div>
+      {/* Labels on the visual: the band, and today's figure */}
+      <div
+        style={{
+          position: 'absolute',
+          left: (priceX(how.band.from) + priceX(how.band.to)) / 2 - 300,
+          width: 600,
+          top: LINE_Y - 128,
+          textAlign: 'center',
+          opacity: progress(f, BEAT.band + 6, DUR.base),
+        }}
+      >
+        <Eyebrow text={how.bandLabel} color={colors.amber} style={{opacity: 1, fontSize: 25}} />
+      </div>
+      <div
+        style={{
+          position: 'absolute',
+          left: priceX(how.live.value) - 100,
+          width: 200,
+          top: LINE_Y + 92,
+          textAlign: 'center',
+          opacity: progress(f, BEAT.drop + 16, DUR.base),
+        }}
+      >
+        <Eyebrow text={how.todayLabel} color={colors.amber} style={{opacity: 0.9, fontSize: 24}} />
+      </div>
+
       {/* Marker where today's counter lands */}
       {drop > 0.6 && (
         <div

@@ -105,6 +105,8 @@ export const copy = {
     // Price line (USD pmt) and the range where similar fixes closed.
     scale: {min: 13.95, max: 14.65},
     band: {from: 14.2, to: 14.35},
+    bandLabel: 'Where similar fixes closed', // above the glowing band
+    todayLabel: 'Today', // under today's counteroffer once it lands
     caption1: 'What worked last time, when it matters.',
     caption2: 'Learns only from your fixes.',
     caption3: 'The broker makes the call.',
