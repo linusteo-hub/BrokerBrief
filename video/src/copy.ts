@@ -85,36 +85,28 @@ export const copy = {
   how: {
     eyebrow: "What we're building",
     concept: 'Concept · fictional data',
-    // Desk memory timeline: 24 months, Dec 2024 – Nov 2026 (index 0 = Dec 2024).
+    // Desk memory: 24 months of past fixes (index 0 = Dec 2024), one dot each.
     months: 24,
-    years: [{label: '2025', at: 1}, {label: '2026', at: 13}], // month index of each label
+    // One-line legend: outcome colours (outcomes are marked by the broker).
     legend: [
       {dot: 'green', text: 'Fixed'},
-      {dot: 'red', text: 'Failed on subs'},
-      {dot: 'muted', text: 'Lost to another ship'},
+      {dot: 'red', text: 'Failed'},
+      {dot: 'muted', text: 'Lost'},
     ],
-    markedNote: 'Outcomes marked by broker',
-    // The live negotiation.
-    live: {
-      label: 'Now · Owners’ counter · Weipa → Qingdao',
-      value: '14.25',
-      unit: 'USD pmt',
-    },
-    similarLabel: 'Similar past fixes · Weipa → China',
-    // The four precedents. `month` places each on the timeline; `trail` is the
-    // negotiation the number rolls through before landing on `final`.
+    live: {label: 'Owners’ counter', value: 14.25},
+    // The four similar past fixes. `month` places the dot on the timeline;
+    // its figure rolls through `trail` and lands on `final` on the price line.
     precedents: [
-      {month: 9, when: 'Sep 2025', trail: [14.7, 14.3], final: 14.35, outcome: 'green', result: 'Fixed'},
-      {month: 11, when: 'Nov 2025', trail: [14.5, 14.05], final: 14.2, outcome: 'green', result: 'Fixed'},
-      {month: 15, when: 'Mar 2026', trail: [14.4, 13.95], final: 14.1, outcome: 'red', result: 'Failed on subs'},
-      {month: 19, when: 'Jul 2026', trail: [14.9, 14.4], final: 14.55, outcome: 'muted', result: 'Lost to another ship'},
+      {month: 9, trail: [14.7, 14.3], final: 14.35, outcome: 'green'},
+      {month: 11, trail: [14.5, 14.05], final: 14.2, outcome: 'green'},
+      {month: 15, trail: [14.4, 13.95], final: 14.1, outcome: 'red'},
+      {month: 19, trail: [14.9, 14.4], final: 14.55, outcome: 'muted'},
     ],
-    // Price line the outcomes drop onto (USD pmt).
-    scale: {min: 13.95, max: 14.65, ticks: [14.0, 14.2, 14.4, 14.6]},
+    // Price line (USD pmt) and the range where similar fixes closed.
+    scale: {min: 13.95, max: 14.65},
     band: {from: 14.2, to: 14.35},
-    summary: 'Your similar fixes closed at [14.20–14.35]',
     caption1: 'What worked last time, when it matters.',
-    caption2: 'Learns only from your fixes. Never leaves your firm.',
+    caption2: 'Learns only from your fixes.',
     caption3: 'The broker makes the call.',
   },
   positioning: {
