@@ -93,7 +93,7 @@ export const copy = {
       {dot: 'red', text: 'Failed'},
       {dot: 'muted', text: 'Lost'},
     ],
-    live: {label: 'Owners’ counter', value: 14.25},
+    live: {label: 'Owners’ counteroffer', value: 14.25},
     // The four similar past fixes. `month` places the dot on the timeline;
     // its figure rolls through `trail` and lands on `final` on the price line.
     precedents: [
