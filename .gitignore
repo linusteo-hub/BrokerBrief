@@ -8,3 +8,6 @@ calibration.yaml
 .streamlit/secrets.toml
 .pytest_cache/
 .private-terms.txt
+
+# Local promo video (unknown soundtrack licence) - not for the public repo
+demo/
