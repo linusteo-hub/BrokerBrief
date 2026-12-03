@@ -6,3 +6,6 @@ calibration.yaml
 .DS_Store
 # Streamlit secrets (the EIA key for local runs). Never commit.
 .streamlit/secrets.toml
+
+# Local promo video (unknown soundtrack licence) - not for the public repo
+demo/
