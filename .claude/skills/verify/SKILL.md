@@ -1,57 +1,33 @@
 ---
 name: verify
-description: Run BrokerBrief's checks (tests, morning-brief validator, secrets and licensed-source scan) before every commit, or when asked to verify a change. Do not commit if any check fails.
+description: Run BrokerBrief's pre-commit checks for the public concept repo (secrets, licensed sources, private material, fictional-data labels, links). Run before every commit; do not commit if any check fails.
 ---
 
 # Verify BrokerBrief before committing
 
-Run every step in order and report each one as PASS, FAIL or NOT YET BUILT. Don't skip a step because an earlier one passed. Never report overall success if any step failed. If a step can't run because the code it tests doesn't exist yet (e.g. before Phase 1), say NOT YET BUILT. Don't count that as a pass, and don't invent a substitute check.
+Run every step and report each as PASS or FAIL. Never report overall success if any step failed. Scan the files that will be public: every tracked and staged file outside `_archive/` (`git ls-files` plus `git diff --cached --name-only`). `_archive/legacy-streamlit/` is the frozen earlier project and keeps its own rules.
 
-## 1. Tests
+## 1. Secrets
 
-Run `pytest -q` from the repo root. Report the number passed, failed and skipped. Any failure means FAIL.
+- `.env`, `calibration.yaml` and `.streamlit/secrets.toml` are not staged, and all three are in `.gitignore`.
+- No staged text looks like an API key: strings beginning with the Anthropic key prefix, or an `..._API_KEY=` assignment followed by a value. Report file and line, never the value.
 
-## 2. Morning-brief validator
+## 2. Licensed sources
 
-Run the validator against the test fixture payloads in `tests/fixtures/`. Use the validator command listed under Commands in CLAUDE.md; if it isn't listed, report NOT YET BUILT.
+Case-insensitive search for: Baltic Exchange, BDI, FBX, Freightos, Worldscale, Clarksons, ClarkSea, Lloyd's List, Platts, Argus, ICE Gasoil. Match BDI, FBX and Argus as whole words. Allowed only in `CLAUDE.md` and this file. Any other hit is FAIL.
 
-It must confirm all of these:
-- every number in the brief appears in the payload's text fields (after normalising separators and trailing zeros), and every figure is shown on one line with its own label and source tag;
-- no news summary contains a digit;
-- each figure's direction word agrees with the payload's `direction` field;
-- every source tag exists in the payload's `sources` list;
-- staleness and range checks behave as designed.
+## 3. Private material
 
-The fixtures include cases that are meant to fail. Those must be caught. Report any failing case the validator did **not** catch as FAIL.
+Search for names and material that must stay private: team members, interviewees, earlier partner firms, private plan documents and applications. The search terms themselves are private, so they are not listed in this public file. Read them from `.private-terms.txt` in the repo root (one term per line; gitignored, never committed). If that file is missing, report this check as NOT RUN and ask Linus for the list. Any hit is FAIL.
 
-## 3. Secrets
+## 4. Fictional-data labels
 
-Check the staged changes (`git diff --cached --name-only` and `git diff --cached`):
-- `.env`, `calibration.yaml` and `.streamlit/secrets.toml` must not be staged;
-- all three must be listed in `.gitignore`;
-- the staged diff must not contain anything resembling an API key (e.g. strings starting `sk-ant-`, or `ANTHROPIC_API_KEY=` followed by a value).
+Every HTML page under `site/` and `docs/mockups/` contains "fictional" (for example "Concept · fictional data"). Any page without it is FAIL.
 
-Report the file and line if you find one, but never print the key itself.
+## 5. Links
 
-## 4. Licensed-source scan
+Relative links in `README.md` point to files that exist. The site's `og:image` URL ends in a file that exists in `site/`.
 
-Search the **whole repo**: every tracked file (`git ls-files`) plus every staged file (`git diff --cached --name-only`), including the brief archive folder (generated payloads and briefs). Gitignored files such as `calibration.yaml` and `.env` are not scanned, because they never reach the public repo. Look case-insensitively for: Baltic Exchange, BDI, FBX, Freightos, Worldscale, Clarksons, ClarkSea, Lloyd's List, Platts, Argus, ICE Gasoil. Match BDI, FBX and Argus as whole words, so ordinary words that happen to contain those letters don't count as hits.
+## 6. Report
 
-Only these places are allowed to contain these names:
-- the allowlist/denylist definition file;
-- test fixtures that deliberately test that a banned source is rejected: files under `tests/fixtures/` whose file name starts with `banned` (e.g. `tests/fixtures/banned_sources.json`, `tests/fixtures/validator/banned_22_banned_source_in_summary.json`);
-- `docs/`;
-- `CLAUDE.md`;
-- this file (`.claude/skills/verify/SKILL.md`), which has to list the names to search for them.
-
-Also confirm the morning-brief module has no import from `modules.decision`.
-
-Any other hit means FAIL. List each one with its path and line.
-
-## 5. Report
-
-End with a short table of the four checks and their status. Then state one of:
-- **"Safe to commit"**: only if every step is PASS, or NOT YET BUILT for parts that genuinely don't exist yet;
-- **"Do not commit"**: with the reasons.
-
-If any step is NOT YET BUILT, say plainly which protections are therefore not active yet.
+End with a table of the five checks and their status, then either **"Safe to commit"** (all PASS) or **"Do not commit"** with the reasons.

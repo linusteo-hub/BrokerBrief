@@ -6,3 +6,5 @@ calibration.yaml
 .DS_Store
 # Streamlit secrets (the EIA key for local runs). Never commit.
 .streamlit/secrets.toml
+.pytest_cache/
+.private-terms.txt

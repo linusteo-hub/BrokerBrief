@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BrokerBrief Brand Concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+/* ── BrokerBrief product brand + concept screens · mock-up v1 ──────────────
+   The broker-desk assistant, not the legacy Streamlit app.
+   CONCEPT · FICTIONAL DATA: every vessel, firm, rate and message is invented. */
+:root{
+  --bg:#F6F3EE; --surface:#FFFFFF; --surface2:#F0ECE5; --sunk:#E9E4DC; --glass:rgba(246,243,238,.75);
+  --line:rgba(21,23,28,.09); --line-strong:rgba(21,23,28,.16);
+  --text:#15171C; --muted:#666B73; --faint:#9A9DA3;
+  --accent:#E0702E; --accent-ink:#B4531A; --accent-soft:#FBE7D8;
+  --navy:#132F4E; --navy-soft:#E2E9F1;
+  --green:#2E8B57; --green-soft:#E2F1E8;
+  --red:#C8463D;   --red-soft:#F8E3E0;
+  --blue:#2F6FB5;  --blue-soft:#E3ECF7;
+  --dawn:#FCD9BF;
+  --shadow:0 1px 2px rgba(21,23,28,.04),0 10px 30px rgba(21,23,28,.07);
+  --shadow-lg:0 2px 4px rgba(21,23,28,.04),0 30px 80px rgba(21,23,28,.12);
+  --display:'Inter Tight',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif; --serif:'Newsreader',Georgia,serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0A1019; --surface:#111A26; --surface2:#172231; --sunk:#0D1520; --glass:rgba(10,16,25,.75);
+  --line:rgba(255,255,255,.08); --line-strong:rgba(255,255,255,.15);
+  --text:#EEF0F3; --muted:#9199A4; --faint:#68717D;
+  --accent:#F0924F; --accent-ink:#F5A877; --accent-soft:rgba(240,146,79,.15);
+  --navy:#A9C8EA; --navy-soft:rgba(169,200,234,.12);
+  --green:#4CC38A; --green-soft:rgba(76,195,138,.13);
+  --red:#F07068;   --red-soft:rgba(240,112,104,.14);
+  --blue:#6AA6F0;  --blue-soft:rgba(106,166,240,.13);
+  --dawn:#3B2414;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.3);
+  --shadow-lg:0 2px 4px rgba(0,0,0,.3),0 30px 80px rgba(0,0,0,.45);
+}}
+:root[data-theme="dark"]{
+  --bg:#0A1019; --surface:#111A26; --surface2:#172231; --sunk:#0D1520; --glass:rgba(10,16,25,.75);
+  --line:rgba(255,255,255,.08); --line-strong:rgba(255,255,255,.15);
+  --text:#EEF0F3; --muted:#9199A4; --faint:#68717D;
+  --accent:#F0924F; --accent-ink:#F5A877; --accent-soft:rgba(240,146,79,.15);
+  --navy:#A9C8EA; --navy-soft:rgba(169,200,234,.12);
+  --green:#4CC38A; --green-soft:rgba(76,195,138,.13);
+  --red:#F07068;   --red-soft:rgba(240,112,104,.14);
+  --blue:#6AA6F0;  --blue-soft:rgba(106,166,240,.13);
+  --dawn:#3B2414;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.3);
+  --shadow-lg:0 2px 4px rgba(0,0,0,.3),0 30px 80px rgba(0,0,0,.45);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--text);font:400 15px/1.6 var(--body);overflow-x:clip}
+.tnum{font-variant-numeric:tabular-nums}
+.wrap{max-width:1160px;margin:0 auto;padding:0 40px}
+
+/* reveal */
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.rise{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}.d1{animation-delay:.08s}.d2{animation-delay:.16s}.d3{animation-delay:.24s}
+@media (prefers-reduced-motion:reduce){.rise{animation:none}}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.top .wrap{height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.wordmark{display:flex;align-items:center;gap:10px;font:600 17px var(--display);letter-spacing:-.02em}
+.wordmark b{font-weight:600;color:var(--accent-ink)}
+.top nav{display:flex;gap:24px;font-size:13px;color:var(--muted)}
+.top nav a{color:inherit;text-decoration:none}.top nav a:hover{color:var(--text)}
+.chip-concept{font-size:11.5px;font-weight:500;color:var(--muted);border:1px solid var(--line-strong);border-radius:999px;padding:3px 10px;white-space:nowrap}
+
+/* hero */
+.hero{position:relative;padding:110px 0 90px;text-align:center;isolation:isolate;overflow-x:clip}
+.glow{position:absolute;left:50%;top:-80px;width:1100px;height:620px;transform:translateX(-50%);z-index:-1;pointer-events:none;
+  background:radial-gradient(45% 55% at 50% 40%,var(--dawn) 0%,transparent 70%)}
+.hero-mark{width:84px;height:84px;margin:0 auto 34px;filter:drop-shadow(0 12px 30px rgba(224,112,46,.25))}
+.eyebrow{font-size:13px;font-weight:500;color:var(--accent-ink);margin-bottom:16px}
+h1{font:600 clamp(42px,6.6vw,84px)/1.0 var(--display);letter-spacing:-.04em;max-width:15ch;margin:0 auto}
+h1 span{color:var(--faint)}
+.lede{font-size:19px;line-height:1.55;color:var(--muted);max-width:600px;margin:26px auto 0}
+.hero-tags{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+.hero-tags span{font-size:13px;font-weight:500;padding:8px 16px;border-radius:999px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+
+/* section heads */
+.sec{padding:96px 0 0}
+.sec-head{max-width:640px;margin-bottom:40px}
+.sec-kicker{font-size:13px;font-weight:500;color:var(--accent-ink);margin-bottom:10px}
+.sec-head h2{font:600 clamp(30px,3.6vw,44px)/1.08 var(--display);letter-spacing:-.03em}
+.sec-head p{font-size:16px;color:var(--muted);margin-top:14px;line-height:1.6}
+
+/* ── brand board ───────────────────────────── */
+.board{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.cell{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:26px;position:relative;overflow:hidden}
+.cell-label{font-size:12px;font-weight:500;color:var(--faint);margin-bottom:18px}
+.c-mark{grid-column:span 5;display:flex;flex-direction:column;min-height:340px}
+.c-mark .marks{flex:1;display:flex;align-items:center;justify-content:center;gap:36px}
+.c-mark p{font-size:13px;color:var(--muted);line-height:1.55}
+.c-word{grid-column:span 7;display:flex;flex-direction:column;justify-content:space-between;min-height:340px;background:var(--navy);color:#F6F3EE;border:none}
+[data-theme="dark"] .c-word{background:#132F4E}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .c-word{background:#132F4E}}
+.c-word .cell-label{color:rgba(246,243,238,.55)}
+.c-word .big{font:600 clamp(44px,6vw,76px) var(--display);letter-spacing:-.04em;display:flex;align-items:center;gap:18px}
+.c-word .big b{color:#F0924F;font-weight:600}
+.c-word .tagline{font:400 22px/1.35 var(--serif);font-style:italic;color:rgba(246,243,238,.8);max-width:26ch}
+.c-word .shape{position:absolute;right:-70px;bottom:-110px;width:300px;opacity:.9}
+.c-word .big,.c-word .tagline{position:relative;z-index:1}
+.c-colour{grid-column:span 7}
+.swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.sw{border-radius:14px;height:112px;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;font-size:11.5px;line-height:1.35;border:1px solid var(--line)}
+.sw b{font-weight:600;font-size:12.5px}
+.c-type{grid-column:span 5}
+.type-row{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line);gap:12px}
+.type-row:last-child{border-bottom:none}
+.type-row small{font-size:11.5px;color:var(--faint);white-space:nowrap}
+.t-disp{font:600 30px var(--display);letter-spacing:-.03em}
+.t-serif{font:400 19px var(--serif);font-style:italic;white-space:nowrap}
+.t-body{font-size:15px}
+.t-num{font:600 26px var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.c-comp{grid-column:span 12}
+.comp-grid{display:flex;flex-wrap:wrap;gap:28px 44px;align-items:flex-start}
+.comp-grid > div{display:flex;flex-direction:column;gap:10px}
+.comp-grid h4{font-size:12px;font-weight:500;color:var(--faint)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* ── shared components ─────────────────────── */
+.status{display:inline-flex;align-items:center;height:22px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.s-counter{background:var(--accent-soft);color:var(--accent-ink)}
+.s-firm{background:var(--blue-soft);color:var(--blue)}
+.s-subs{background:var(--navy-soft);color:var(--navy)}
+.s-fixed{background:var(--green-soft);color:var(--green)}
+.s-conflict{background:var(--red-soft);color:var(--red)}
+.src{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px;border-radius:6px;background:var(--surface2);color:var(--muted);font-size:11px;font-weight:500;white-space:nowrap;border:1px solid var(--line)}
+.src svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.private{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:500;color:var(--green)}
+.private::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px var(--green-soft)}
+.stages{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.stages i{height:4px;border-radius:4px;background:var(--sunk)}
+.stages i.done{background:var(--navy)}
+.stages i.now{background:var(--accent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;font:500 13px var(--body);border:1px solid var(--line-strong);background:var(--surface);color:var(--text);cursor:pointer;white-space:nowrap}
+.btn-dark{background:var(--text);color:var(--bg);border-color:var(--text)}
+
+/* ── app window ────────────────────────────── */
+.window{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow-lg);overflow:hidden}
+.win-bar{height:46px;display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--surface)}
+.dots{display:flex;gap:7px}.dots i{width:11px;height:11px;border-radius:50%;background:var(--sunk)}
+.win-tabs{display:flex;gap:4px;margin-left:8px}
+.win-tabs span{font-size:13px;font-weight:500;color:var(--muted);padding:5px 12px;border-radius:8px}
+.win-tabs span.on{background:var(--surface2);color:var(--text)}
+.win-bar .private{margin-left:auto}
+.win-body{display:grid;grid-template-columns:330px 1fr;min-height:620px}
+
+/* list column */
+.list{border-right:1px solid var(--line);background:var(--bg);padding:18px 14px;display:flex;flex-direction:column;gap:10px}
+.list-head{display:flex;justify-content:space-between;align-items:center;padding:2px 6px 8px}
+.list-head b{font:600 18px var(--display);letter-spacing:-.02em}
+.list-head span{font-size:12px;color:var(--muted)}
+.fix{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:9px;cursor:default}
+.fix.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.fix-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.fix-title{font:600 14.5px var(--display);letter-spacing:-.01em}
+.fix-route{font-size:12px;color:var(--muted)}
+.fix-foot{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+.fix-foot .due{color:var(--accent-ink);font-weight:500}
+
+/* detail column */
+.detail{padding:28px 30px;display:flex;flex-direction:column;gap:22px;min-width:0}
+.d-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.d-head h3{font:600 26px var(--display);letter-spacing:-.03em}
+.d-head p{font-size:13px;color:var(--muted);margin-top:2px}
+.d-stage{display:flex;flex-direction:column;gap:6px;min-width:200px}
+.d-stage small{font-size:12px;color:var(--muted);text-align:right}
+
+.counters{background:var(--surface2);border-radius:18px;padding:20px 22px}
+.counters-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.counters-top b{font-size:12px;font-weight:500;color:var(--muted)}
+.ladder{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.rung{display:flex;flex-direction:column;gap:3px}
+.rung .v{font:600 30px var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--faint)}
+.rung .who{font-size:12px;color:var(--muted)}
+.rung.latest .v{color:var(--accent-ink);font-size:40px}
+.arrow{color:var(--faint);font-size:18px;padding-bottom:22px}
+
+.terms{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.term{border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;background:var(--surface)}
+.term-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.term-top span{font-size:12px;font-weight:500;color:var(--muted)}
+.term .v{font:600 22px var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.term .v small{font:500 12px var(--body);color:var(--muted);letter-spacing:0;margin-left:4px}
+.term .sub{font-size:12px;color:var(--muted)}
+.term.has-conflict{border-color:var(--red);box-shadow:0 0 0 3px var(--red-soft)}
+
+.conflict{border-radius:18px;border:1px solid var(--line);overflow:hidden}
+.conflict-head{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--red-soft);color:var(--red);font-size:13px;font-weight:600}
+.conflict-body{display:grid;grid-template-columns:1fr 1fr;background:var(--surface)}
+.version{padding:16px;display:flex;flex-direction:column;gap:8px}
+.version + .version{border-left:1px solid var(--line)}
+.version .v{font:600 20px var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.quote{font:400 14px/1.5 var(--serif);color:var(--muted);border-left:2px solid var(--line-strong);padding-left:10px}
+.quote mark{background:var(--accent-soft);color:var(--text);border-radius:3px;padding:0 2px}
+.conflict-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid var(--line);background:var(--surface);flex-wrap:wrap}
+.conflict-foot small{font-size:12px;color:var(--muted)}
+
+/* recap window */
+.recap-body{display:grid;grid-template-columns:1fr 360px;min-height:520px}
+.paper{padding:40px 48px;background:var(--surface)}
+.paper h4{font:600 13px var(--body);color:var(--accent-ink);margin-bottom:6px}
+.paper h3{font:500 28px/1.2 var(--serif);margin-bottom:22px}
+.recap-line{display:grid;grid-template-columns:120px 1fr auto;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.recap-line dt{font-size:12.5px;font-weight:500;color:var(--muted)}
+.recap-line dd{font:400 16px var(--serif)}
+.recap-line.flag dd{color:var(--red)}
+.side{background:var(--bg);border-left:1px solid var(--line);padding:24px;display:flex;flex-direction:column;gap:14px}
+.side h5{font:600 15px var(--display);letter-spacing:-.01em}
+.msg{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.msg-top{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+.msg p{font-size:13px;line-height:1.5;font-family:var(--body)}
+.msg mark{background:var(--accent-soft);color:var(--text);border-radius:3px;padding:0 2px}
+.side .note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:auto}
+
+/* closing */
+.closing{padding:130px 0 140px;text-align:center;position:relative;isolation:isolate;overflow-x:clip}
+.closing .glow{top:auto;bottom:-120px}
+.closing h2{font:600 clamp(36px,5vw,64px)/1.04 var(--display);letter-spacing:-.04em}
+.closing h2 span{color:var(--accent-ink)}
+.closing p{font:400 20px var(--serif);font-style:italic;color:var(--muted);margin-top:22px}
+
+.fine{font-size:12px;color:var(--faint);text-align:center;padding:0 0 100px}
+
+.mock-flag{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:50;background:var(--text);color:var(--bg);font:500 12px var(--body);padding:8px 14px;border-radius:999px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:center;white-space:nowrap}
+.mock-flag button{background:none;border:1px solid currentColor;color:inherit;border-radius:999px;padding:2px 10px;font:inherit;cursor:pointer}
+
+/* responsive */
+@media (max-width:1000px){
+  .c-mark,.c-word,.c-colour,.c-type{grid-column:span 12}
+  .win-body,.recap-body{grid-template-columns:1fr}
+  .list{border-right:none;border-bottom:1px solid var(--line)}
+  .side{border-left:none;border-top:1px solid var(--line)}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  .top nav{display:none}
+  .hero{padding:72px 0 60px}
+  .swatches{grid-template-columns:repeat(3,1fr)}
+  .terms,.conflict-body{grid-template-columns:1fr}
+  .version + .version{border-left:none;border-top:1px solid var(--line)}
+  .detail{padding:20px 16px}
+  .paper{padding:26px 18px}
+  .recap-line{grid-template-columns:1fr auto}
+  .recap-line dt{grid-column:1/3}
+  .win-tabs span:not(.on){display:none}
+  .mock-flag{white-space:normal;max-width:calc(100% - 32px);font-size:11px}
+  .c-word .shape{width:220px}
+  .type-row{flex-wrap:wrap}
+  .t-serif{white-space:normal}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <!-- Mark: a low sun on the horizon, two swell lines below. Original geometry. -->
+  <symbol id="mark" viewBox="0 0 32 32">
+    <rect width="32" height="32" rx="9" fill="#132F4E"/>
+    <path d="M8.5 18a7.5 7.5 0 0 1 15 0z" fill="#F0924F"/>
+    <path d="M6 18h20" stroke="#F6F3EE" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M9 22c2.3-1.3 4.7-1.3 7 0s4.7 1.3 7 0" stroke="#F6F3EE" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".65"/>
+  </symbol>
+  <symbol id="mark-line" viewBox="0 0 32 32">
+    <path d="M8.5 18a7.5 7.5 0 0 1 15 0" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M5 18h22" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M9 22c2.3-1.3 4.7-1.3 7 0s4.7 1.3 7 0" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".55"/>
+  </symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14v10H9l-4 4z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-recap" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M10 12h5M10 16h5"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></symbol>
+</defs></svg>
+
+<header class="top">
+  <div class="wrap">
+    <div class="wordmark"><svg width="28" height="28"><use href="#mark"/></svg><span>Broker<b>Brief</b></span></div>
+    <nav><a href="#brand">Brand</a><a href="#fixes">My fixes</a><a href="#recap">Recap draft</a></nav>
+    <span class="chip-concept">Concept · fictional data</span>
+  </div>
+</header>
+
+<!-- ═════════ HERO ═════════ -->
+<section class="hero">
+  <div class="glow"></div>
+  <svg class="hero-mark rise"><use href="#mark"/></svg>
+  <div class="eyebrow rise d1">For dry bulk chartering desks</div>
+  <h1 class="rise d1">Every offer and counter, <span>with its source.</span></h1>
+  <p class="lede rise d2">BrokerBrief reads the chats, emails and recaps your desk already works from, and lays out each fixture's terms with the message they came from. It's designed to run on your own servers. The broker makes the call.</p>
+  <div class="hero-tags rise d3"><span>Runs privately</span><span>Every term sourced</span><span>Conflicts flagged</span><span>Broker decides</span></div>
+</section>
+
+<!-- ═════════ BRAND ═════════ -->
+<section class="sec" id="brand"><div class="wrap">
+  <div class="sec-head">
+    <div class="sec-kicker">Brand</div>
+    <h2>First light on the desk.</h2>
+    <p>Calm, warm and exact. A low sun on the horizon is the morning on the desk: the moment before the market opens, when the night's messages need making sense of.</p>
+  </div>
+
+  <div class="board">
+    <div class="cell c-mark">
+      <div class="cell-label">Mark</div>
+      <div class="marks">
+        <svg width="96" height="96"><use href="#mark"/></svg>
+        <svg width="64" height="64" style="color:var(--text)"><use href="#mark-line"/></svg>
+        <svg width="36" height="36"><use href="#mark"/></svg>
+      </div>
+      <p>A half sun on the horizon line, with two swell lines below. Solid on navy for the app icon; a single-line version for small sizes and print.</p>
+    </div>
+
+    <div class="cell c-word">
+      <div class="cell-label">Wordmark and line</div>
+      <svg class="shape" viewBox="0 0 340 300" aria-hidden="true">
+        <circle cx="200" cy="130" r="86" fill="#F0924F"/>
+        <path d="M0 186c44-24 90-28 138-14s100 20 150 0 44-8 52-4v140H0z" fill="#132F4E"/>
+        <path d="M0 186c44-24 90-28 138-14s100 20 150 0 44-8 52-4" fill="none" stroke="#F6F3EE" stroke-width="1.6" opacity=".8"/>
+        <path d="M30 226c36-15 76-17 114-6s84 13 124 0" fill="none" stroke="#F6F3EE" stroke-width="1.2" opacity=".35"/>
+        <path d="M70 260c28-10 56-11 84-3s58 9 86 0" fill="none" stroke="#F6F3EE" stroke-width="1" opacity=".2"/>
+      </svg>
+      <div class="big"><span>Broker<b>Brief</b></span></div>
+      <div class="tagline">Your deals never leave your firm.</div>
+    </div>
+
+    <div class="cell c-colour">
+      <div class="cell-label">Colour</div>
+      <div class="swatches">
+        <div class="sw" style="background:#F6F3EE;color:#15171C"><b>Paper</b>#F6F3EE<br>Light canvas</div>
+        <div class="sw" style="background:#15171C;color:#F6F3EE;border-color:transparent"><b>Ink</b>#15171C<br>Text</div>
+        <div class="sw" style="background:#132F4E;color:#F6F3EE;border-color:transparent"><b>Harbour</b>#132F4E<br>Brand, done</div>
+        <div class="sw" style="background:#E0702E;color:#fff;border-color:transparent"><b>First light</b>#E0702E<br>Now, live</div>
+        <div class="sw" style="background:#0A1019;color:#EEF0F3;border-color:transparent"><b>Night watch</b>#0A1019<br>Dark canvas</div>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:14px">One accent only. Orange marks the current thing: the live counter, the stage in progress, the source line being read. Red is reserved for conflicts, green for "runs privately" and fixed.</p>
+    </div>
+
+    <div class="cell c-type">
+      <div class="cell-label">Type</div>
+      <div class="type-row"><span class="t-disp">Counter at 14.25</span><small>Inter Tight · headings</small></div>
+      <div class="type-row"><span class="t-num">USD 11,500 pdpr</span><small>Tabular figures</small></div>
+      <div class="type-row"><span class="t-serif">"ok 14.25 fm, rest as before"</span><small>Newsreader · sources, recaps</small></div>
+      <div class="type-row"><span class="t-body">Reply due 12:30 SGT</span><small>Inter · interface</small></div>
+    </div>
+
+    <div class="cell c-comp">
+      <div class="cell-label">Components</div>
+      <div class="comp-grid">
+        <div><h4>Deal status</h4><div class="row"><span class="status s-counter">Countering</span><span class="status s-firm">Firm offer</span><span class="status s-subs">Subjects</span><span class="status s-fixed">Fixed</span><span class="status s-conflict">Conflict</span></div></div>
+        <div><h4>Source chip</h4><div class="row"><span class="src"><svg><use href="#i-chat"/></svg>Chat · 16:15</span><span class="src"><svg><use href="#i-mail"/></svg>Email · 09:41</span><span class="src"><svg><use href="#i-recap"/></svg>Recap v2</span></div></div>
+        <div style="min-width:220px"><h4>Counter stage · 4 of 6</h4><div class="stages"><i class="done"></i><i class="done"></i><i class="done"></i><i class="now"></i><i></i><i></i></div></div>
+        <div><h4>Privacy</h4><span class="private">Runs privately</span></div>
+        <div><h4>Actions</h4><div class="row"><span class="btn btn-dark">Confirm term</span><span class="btn">Open source</span></div></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ═════════ SCREEN 1: MY FIXES ═════════ -->
+<section class="sec" id="fixes"><div class="wrap">
+  <div class="sec-head">
+    <div class="sec-kicker">Screen · My fixes</div>
+    <h2>Where's last week's counter? Right here.</h2>
+    <p>Each fixture shows its stage and what's due next. Open one and every term carries the message it came from. When two versions disagree, BrokerBrief flags it and the broker chooses.</p>
+  </div>
+
+  <div class="window">
+    <div class="win-bar">
+      <div class="dots"><i></i><i></i><i></i></div>
+      <svg width="20" height="20"><use href="#mark"/></svg>
+      <div class="win-tabs"><span class="on">My fixes</span><span>Recaps</span><span>Desk memory</span><span>Morning brief</span></div>
+      <span class="private">Runs privately</span>
+    </div>
+    <div class="win-body">
+      <aside class="list">
+        <div class="list-head"><b>My fixes</b><span>3 live</span></div>
+        <div class="fix on">
+          <div class="fix-top"><div><div class="fix-title">MV Kestrel Dawn</div><div class="fix-route">58,000 mt bauxite · Port Hedland → Qingdao</div></div><span class="status s-counter">Countering</span></div>
+          <div class="stages"><i class="done"></i><i class="done"></i><i class="done"></i><i class="now"></i><i></i><i></i></div>
+          <div class="fix-foot"><span>Laycan 12–14 Jan</span><span class="due">Reply due 12:30 SGT</span></div>
+        </div>
+        <div class="fix">
+          <div class="fix-top"><div><div class="fix-title">TBN · Santos wheat</div><div class="fix-route">42,000 mt wheat · Santos → Qingdao</div></div><span class="status s-firm">Firm offer</span></div>
+          <div class="stages"><i class="done"></i><i class="done"></i><i class="now"></i><i></i><i></i><i></i></div>
+          <div class="fix-foot"><span>Laycan 18–21 Jan</span><span class="due">Expires 14:00 SGT</span></div>
+        </div>
+        <div class="fix">
+          <div class="fix-top"><div><div class="fix-title">MV Arden Swell</div><div class="fix-route">65,000 mt coal · Newcastle → Kaohsiung</div></div><span class="status s-subs">Subjects</span></div>
+          <div class="stages"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="now"></i><i></i></div>
+          <div class="fix-foot"><span>Laycan 5–8 Feb</span><span>2 subjects open</span></div>
+        </div>
+      </aside>
+
+      <div class="detail">
+        <div class="d-head">
+          <div><h3>MV Kestrel Dawn</h3><p>58,000 mt bauxite · Corvane Minerals ↔ Tessaly Bulk</p></div>
+          <div class="d-stage"><div class="stages"><i class="done"></i><i class="done"></i><i class="done"></i><i class="now"></i><i></i><i></i></div><small>Counter · stage 4 of 6</small></div>
+        </div>
+
+        <div class="counters">
+          <div class="counters-top"><b>Freight · counters · USD pmt</b><span class="src"><svg><use href="#i-chat"/></svg>Chat · 16:15</span></div>
+          <div class="ladder">
+            <div class="rung"><span class="v">14.50</span><span class="who">Owners · Mon</span></div>
+            <span class="arrow">→</span>
+            <div class="rung"><span class="v">14.10</span><span class="who">Charterers · Tue</span></div>
+            <span class="arrow">→</span>
+            <div class="rung latest"><span class="v">14.25</span><span class="who">Owners · today</span></div>
+          </div>
+        </div>
+
+        <div class="terms">
+          <div class="term"><div class="term-top"><span>Laycan</span><span class="src"><svg><use href="#i-chat"/></svg>Chat · 14:02</span></div><div class="v">12–14<small>Jan 2027</small></div></div>
+          <div class="term"><div class="term-top"><span>Load rate</span><span class="src"><svg><use href="#i-mail"/></svg>Email · 09:41</span></div><div class="v">10,000<small>mt pwwd</small></div><div class="sub">SHEX UU</div></div>
+          <div class="term"><div class="term-top"><span>NOR turn time</span><span class="src"><svg><use href="#i-mail"/></svg>Email · 09:41</span></div><div class="v">12<small>hrs</small></div></div>
+          <div class="term has-conflict"><div class="term-top"><span>Demurrage</span><span class="status s-conflict">Conflict</span></div><div class="v">11,500<small>USD pdpr</small></div><div class="sub">Two versions · see below</div></div>
+        </div>
+
+        <div class="conflict">
+          <div class="conflict-head"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><use href="#i-warn"/></svg>Demurrage differs between versions</div>
+          <div class="conflict-body">
+            <div class="version">
+              <span class="src"><svg><use href="#i-mail"/></svg>Email · Mon 10:12</span>
+              <span class="v">USD 12,000 pdpr</span>
+              <p class="quote">"…load SHEX UU, <mark>dem 12k pdpr</mark> / half despatch, rest as per last…"</p>
+            </div>
+            <div class="version">
+              <span class="src"><svg><use href="#i-chat"/></svg>Chat · Tue 16:15</span>
+              <span class="v">USD 11,500 pdpr</span>
+              <p class="quote">"ok 14.25 fm, <mark>dem 11.5k</mark>, other terms as before"</p>
+            </div>
+          </div>
+          <div class="conflict-foot"><small>BrokerBrief doesn't pick. The latest message isn't always the agreed one.</small><div class="row"><span class="btn">Keep 12,000</span><span class="btn btn-dark">Confirm 11,500</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ═════════ SCREEN 2: RECAP DRAFT ═════════ -->
+<section class="sec" id="recap"><div class="wrap">
+  <div class="sec-head">
+    <div class="sec-kicker">Screen · Recap draft</div>
+    <h2>From the conversation to written terms.</h2>
+    <p>A first draft of the recap, built only from the messages. Every line links back to where it was agreed; anything unresolved stays flagged until the broker settles it.</p>
+  </div>
+
+  <div class="window">
+    <div class="win-bar">
+      <div class="dots"><i></i><i></i><i></i></div>
+      <svg width="20" height="20"><use href="#mark"/></svg>
+      <div class="win-tabs"><span>My fixes</span><span class="on">Recaps</span><span>Desk memory</span><span>Morning brief</span></div>
+      <span class="private">Runs privately</span>
+    </div>
+    <div class="recap-body">
+      <div class="paper">
+        <h4>Draft recap · v3 · not sent</h4>
+        <h3>MV Kestrel Dawn / Corvane Minerals</h3>
+        <dl>
+          <div class="recap-line"><dt>Cargo</dt><dd>58,000 mt bauxite, 10% more or less in owners' option</dd><span class="src"><svg><use href="#i-mail"/></svg>Email · Mon</span></div>
+          <div class="recap-line"><dt>Load / discharge</dt><dd>1 safe berth Port Hedland / 1 safe berth Qingdao</dd><span class="src"><svg><use href="#i-mail"/></svg>Email · Mon</span></div>
+          <div class="recap-line"><dt>Laycan</dt><dd>12–14 January 2027</dd><span class="src"><svg><use href="#i-chat"/></svg>Chat · 14:02</span></div>
+          <div class="recap-line"><dt>Freight</dt><dd>USD 14.25 pmt FIO</dd><span class="src"><svg><use href="#i-chat"/></svg>Chat · 16:15</span></div>
+          <div class="recap-line"><dt>Load rate</dt><dd>10,000 mt pwwd SHEX UU</dd><span class="src"><svg><use href="#i-mail"/></svg>Email · 09:41</span></div>
+          <div class="recap-line flag"><dt>Demurrage</dt><dd>Unresolved: 12,000 or 11,500 USD pdpr</dd><span class="status s-conflict">Confirm</span></div>
+          <div class="recap-line"><dt>Subjects</dt><dd>Shippers' and receivers' approval</dd><span class="src"><svg><use href="#i-recap"/></svg>Recap v2</span></div>
+        </dl>
+        <div class="row" style="margin-top:24px"><span class="btn btn-dark">Copy draft</span><span class="btn">Compare with v2</span></div>
+      </div>
+      <aside class="side">
+        <h5>Source · Chat 16:15</h5>
+        <div class="msg"><div class="msg-top"><span>Owners' desk</span><span>16:14</span></div><p>can you improve? owners firm at 14.25</p></div>
+        <div class="msg"><div class="msg-top"><span>Owners' desk</span><span>16:15</span></div><p><mark>ok 14.25 fm</mark>, dem 11.5k, other terms as before</p></div>
+        <div class="msg"><div class="msg-top"><span>Charterers</span><span>16:21</span></div><p>noted, revert shortly</p></div>
+        <p class="note">Designed so messages stay on the firm's own servers. BrokerBrief drafts; the broker reviews and sends.</p>
+      </aside>
+    </div>
+  </div>
+</div></section>
+
+<!-- ═════════ CLOSING ═════════ -->
+<section class="closing">
+  <div class="glow"></div>
+  <div class="wrap">
+    <h2>Designed to run on <span>your own servers.</span></h2>
+    <p>Designed so your deals never leave your firm.</p>
+  </div>
+</section>
+<p class="fine">Concept mock-up. All vessels, firms, rates and messages are fictional.</p>
+
+<div class="mock-flag">Concept · fictional data <button id="theme">Toggle dark</button></div>
+<script>
+const root=document.documentElement,btn=document.getElementById('theme');
+const isDark=()=>{const m=getComputedStyle(document.body).backgroundColor.match(/\d+/g);return m&&(+m[0]+ +m[1]+ +m[2])<200;};
+const label=()=>btn.textContent=isDark()?'Toggle light':'Toggle dark';
+btn.onclick=()=>{root.dataset.theme=isDark()?'light':'dark';label()};label();
+</script>
+</body>
+</html>
