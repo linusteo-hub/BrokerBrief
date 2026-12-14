@@ -1,5 +1,7 @@
 # BrokerBrief — standing instructions for Claude Code
 
+> **Archived (14-12-2026): history only.** This file describes the earlier Streamlit app as it was on 17-11-2026. Its rules are not current: in particular, "Minimal approvals" is retired. Follow the root `CLAUDE.md` of this repository instead.
+
 BrokerBrief is my (Linus's) Python/Streamlit maritime decision-support project, deployed on Streamlit Community Cloud from the public repo `linusteo-hub/BrokerBrief`. I'm currently adding a public daily **morning brief**. Since 12/11/2026 the project is in **portfolio mode** (see `docs/morning-brief-build-plan.md`): a finished, accurate, self-running public project. These rules apply in every session.
 
 ## Working copy

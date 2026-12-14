@@ -2,6 +2,8 @@
 
 This public repository (`linusteo-hub/BrokerBrief`) holds the **BrokerBrief broker-desk concept**: the landing page, brand board, brand icons and promo video. It is a concept, not a product. The earlier Streamlit bunkering app lives in `_archive/legacy-streamlit/` and on the `legacy/streamlit-app` branch; don't change it.
 
+Product direction and team rules live in the team's private repository. If you can read its `AGENTS.md`, follow it for what BrokerBrief is; this file wins on what may be published here. If you can't, ask before writing anything about the product's direction.
+
 ## How to work with me (Linus)
 
 - I'm a second-year maritime studies student with a data analytics second major. Explain the mechanism and why you chose an approach.
