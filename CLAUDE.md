@@ -1,5 +1,7 @@
 # BrokerBrief — standing instructions for Claude Code
 
+> **Legacy branch (since 09-12-2026).** This branch holds the Streamlit app that Streamlit Community Cloud deploys. The repository's `main` is now the BrokerBrief broker-desk concept. Portfolio mode is over; the rules below are kept for this app, except where marked.
+
 BrokerBrief is my (Linus's) Python/Streamlit maritime decision-support project, deployed on Streamlit Community Cloud from the public repo `linusteo-hub/BrokerBrief`. I'm currently adding a public daily **morning brief**. Since 12/11/2026 the project is in **portfolio mode** (see `docs/morning-brief-build-plan.md`): a finished, accurate, self-running public project. These rules apply in every session.
 
 ## Working copy
@@ -11,10 +13,8 @@ BrokerBrief is my (Linus's) Python/Streamlit maritime decision-support project, 
 
 - I'm a second-year maritime studies student with a data analytics second major. Explain the mechanism and why you chose an approach. Name failure modes, edge cases, and what breaks as data grows.
 - macOS/zsh on my laptop; cloud sessions run Linux.
-- **Minimal approvals (since 12/11/2026).** Check your own work and ask me only about big decisions, batched: collect them and ask together, each with your recommendation, the alternatives and the trade-off.
-  - **Do without asking, then report in the next summary:** editing and creating files; running tests and the verify skill; creating branches and committing to non-main branches; adding a dependency to `requirements.txt` (say why); moving files to `_archive/`.
-  - **Big decisions (ask, batched):** anything that changes what the public sees (merging to `main`, enabling a scheduled workflow, publishing the brief page); any change to `modules/decision/`; spending money or anything needing a secret; adding or dropping a data source, or changing the licensing rules; hard-to-reverse architecture choices; deleting anything, force-pushing or rewriting history; anything sent outside the repo (you only draft these).
-  - **Only I can do:** creating API keys and spend limits, adding GitHub or Streamlit secrets, changing repository settings. Give me exact steps and carry on with other work.
+- **Before any state-changing command** (install, git commit/branch/merge/push, move, delete), explain it step by step and wait for my "yes". Read-only commands are fine. (Portfolio mode's "minimal approvals" rule was retired on 03-12-2026.)
+- **Only I can do:** creating API keys and spend limits, adding GitHub or Streamlit secrets, changing repository settings. Give me exact steps.
 - Never delete files. Move them to `_archive/` and tell me.
 - Don't over-engineer before scope is confirmed.
 - After each step: run the verify skill, then have a fresh-context reviewer check the change against this file and the build plan, and fix what it finds. Never report something as done that you haven't run.
